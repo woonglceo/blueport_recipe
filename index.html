@@ -739,6 +739,24 @@
   .dm-input-period { width: 80px; flex: 0 0 80px; }
   .dm-select { flex: 1; min-width: 70px; }
   .dm-form-actions { display: flex; gap: 8px; align-items: center; }
+  /* 가격비교 탭 - 모바일에서 "항목 추가" 폼 접기/펼치기 */
+  .pc-form-toggle-header { display: none; }
+  #pc-form-content { display: flex; flex-direction: column; gap: 10px; }
+  @media (max-width: 560px) {
+    .pc-form-toggle-header {
+      display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none;
+      background: #f5f0e8; border: 1px solid #e8e5e0; border-radius: 10px;
+      padding: 10px 12px; font-size: 14px; font-weight: 700; color: #1a1a1a;
+    }
+    .pc-form-toggle-header:active { background: #ede7db; }
+    .pc-form-toggle-icon {
+      font-size: 11px; color: #666; font-weight: 700; white-space: nowrap;
+      background: #fff; border: 1px solid #ddd; border-radius: 12px;
+      padding: 3px 9px; margin-left: 8px;
+    }
+    #pc-form-content { overflow: hidden; transition: max-height 0.25s ease, opacity 0.2s ease, margin 0.25s ease; }
+    #pc-form-content.pc-collapsed { max-height: 0 !important; opacity: 0; margin: 0; gap: 0; }
+  }
   .dm-add-btn {
     align-self: flex-start; padding: 9px 16px; font-size: 13px; font-weight: 700;
     border: none; border-radius: 10px; background: #1a1a1a; color: #fff;
@@ -3820,13 +3838,18 @@
     <div class="subtitle">물류배송 개당 가격과 사입 개당 가격을 한 눈에 비교해요</div>
 
     <div class="dm-form">
+      <div class="pc-form-toggle-header" id="pcFormToggleBtn" onclick="togglePriceForm()">
+        <span>➕ 품목 추가</span>
+        <span class="pc-form-toggle-icon" id="pcFormToggleIcon">▼ 펼치기</span>
+      </div>
+      <div id="pc-form-content" class="pc-collapsed">
       <div class="dm-form-row">
         <input type="text" id="pc-input-name" class="dm-input" placeholder="품목이름 (예: 아메리카노 원두 1kg)">
       </div>
       <div class="dm-form-row dm-form-row-inline">
         <div class="dm-field">
-          <label class="dm-field-label">회사명(거래처)</label>
-          <input type="text" id="pc-input-company" class="dm-input" placeholder="예: OO물류">
+          <label class="dm-field-label">제조사명</label>
+          <input type="text" id="pc-input-company" class="dm-input" placeholder="예: OO식품">
         </div>
       </div>
       <div class="dm-form-row dm-form-row-inline">
@@ -3858,6 +3881,7 @@
       <div class="dm-form-actions">
         <button class="dm-add-btn" id="pc-submit-btn" onclick="addPriceItem()">+ 품목 추가</button>
         <button class="dm-cancel-btn" id="pc-cancel-btn" onclick="cancelEditPriceItem()" style="display:none;">취소</button>
+      </div>
       </div>
     </div>
 
@@ -7377,8 +7401,8 @@ window.moveSelectedDown = moveSelectedDown;
       if (hasSourcing) {
         const diff = Math.abs(unitPrice - sourcingPrice);
         let verdict, verdictClass;
-        if (unitPrice < sourcingPrice) { verdict = `물류가 ${formatWon(diff)}원 저렴`; verdictClass = 'ok'; }
-        else if (sourcingPrice < unitPrice) { verdict = `사입이 ${formatWon(diff)}원 저렴`; verdictClass = 'soon'; }
+        if (unitPrice < sourcingPrice) { verdict = `물류가 개당 ${formatWon(diff)}원 저렴`; verdictClass = 'ok'; }
+        else if (sourcingPrice < unitPrice) { verdict = `사입이 개당 ${formatWon(diff)}원 저렴`; verdictClass = 'soon'; }
         else { verdict = '가격 동일'; verdictClass = 'ok'; }
         compareHtml = `
           <div class="pc-compare-row">
@@ -7788,6 +7812,17 @@ function downloadSource() {
     const icon = document.getElementById('trainingPanelToggleIcon');
     if (!content) return;
     const collapsed = content.classList.toggle('collapsed');
+    if (icon) icon.textContent = collapsed ? '▼ 펼치기' : '▲ 접기';
+  };
+})();
+
+// ── 가격비교 탭: 모바일에서 "품목 추가" 폼 접기/펼치기 (기본값: 접힘) ──
+(function () {
+  window.togglePriceForm = function () {
+    const content = document.getElementById('pc-form-content');
+    const icon = document.getElementById('pcFormToggleIcon');
+    if (!content) return;
+    const collapsed = content.classList.toggle('pc-collapsed');
     if (icon) icon.textContent = collapsed ? '▼ 펼치기' : '▲ 접기';
   };
 })();
