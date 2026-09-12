@@ -96,6 +96,7 @@
   html.dark-mode .dm-card-name { color: #f0f0f0 !important; }
   html.dark-mode .pc-company { background: #333 !important; color: #ccc !important; }
   html.dark-mode .pc-coupang-btn { background: #3a2422 !important; color: #ff8a7a !important; border-color: #5a332f !important; }
+  html.dark-mode .pc-naver-btn { background: #1c3327 !important; color: #4ee08a !important; border-color: #2c5c3f !important; }
   html.dark-mode .pc-price-box { background: #2a2a2a !important; border-color: #3a3a3a !important; }
   html.dark-mode .pc-price-val { color: #f0f0f0 !important; }
   html.dark-mode .pc-price-label { color: #999 !important; }
@@ -838,6 +839,12 @@
     text-decoration: none; white-space: nowrap; transition: all 0.15s;
   }
   .pc-coupang-btn:hover { background: #ffe2df; }
+  .pc-naver-btn {
+    font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 99px;
+    background: #eafcf1; color: #03c75a; border: 1px solid #bdf0d3;
+    text-decoration: none; white-space: nowrap; transition: all 0.15s;
+  }
+  .pc-naver-btn:hover { background: #d9f7e5; }
   .checklist-page .item-edit-input {
     width: 100%; font: inherit; font-size: 15px; color: #1a1a1a;
     background: transparent; border: none; border-bottom: 1.5px solid #1a1a1a;
@@ -7375,6 +7382,12 @@ window.moveSelectedDown = moveSelectedDown;
     return 'https://www.coupang.com/np/search?q=' + encodeURIComponent(q);
   }
 
+  // 회사명 + 품목이름으로 네이버쇼핑 검색 URL을 자동 생성합니다.
+  function naverShoppingSearchUrl(company, name) {
+    const q = [company, name].filter(Boolean).join(' ').trim();
+    return 'https://search.shopping.naver.com/search/all?query=' + encodeURIComponent(q);
+  }
+
   function renderPriceItems() {
     const listEl = document.getElementById('pc-list');
     const emptyEl = document.getElementById('pc-empty');
@@ -7396,6 +7409,7 @@ window.moveSelectedDown = moveSelectedDown;
       const sourcingLabel = '🛒 사입가';
       const linkUrl = item.sourcingUrl || coupangSearchUrl(item.company, item.name);
       const linkText = item.sourcingUrl ? '사입처 링크 열기' : '쿠팡에서 검색';
+      const naverUrl = naverShoppingSearchUrl(item.company, item.name);
 
       let compareHtml;
       if (hasSourcing) {
@@ -7436,7 +7450,10 @@ window.moveSelectedDown = moveSelectedDown;
           ${compareHtml}
         </div>
         <div class="dm-card-footer">
-          <div class="dm-dday-wrap"><a class="pc-coupang-btn" href="${linkUrl}" target="_blank" rel="noopener noreferrer">${linkText}</a></div>
+          <div class="dm-dday-wrap">
+            <a class="pc-coupang-btn" href="${linkUrl}" target="_blank" rel="noopener noreferrer">${linkText}</a>
+            <a class="pc-naver-btn" href="${naverUrl}" target="_blank" rel="noopener noreferrer">네이버쇼핑 검색</a>
+          </div>
           <div class="dm-card-actions">
             <button class="dm-card-edit" onclick="editPriceItem('${item.id}')" title="수정">✎</button>
             <button class="dm-card-delete" onclick="deletePriceItem('${item.id}')" title="삭제">✕</button>
