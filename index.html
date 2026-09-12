@@ -7531,6 +7531,13 @@ window.moveSelectedDown = moveSelectedDown;
     btnEl.textContent = '수정 완료';
     cancelEl.style.display = '';
 
+    const formContent = document.getElementById('pc-form-content');
+    const formIcon = document.getElementById('pcFormToggleIcon');
+    if (formContent && formContent.classList.contains('pc-collapsed')) {
+      formContent.classList.remove('pc-collapsed');
+      if (formIcon) formIcon.textContent = '▲ 접기';
+    }
+
     renderPriceItems();
     nameEl.focus();
     document.getElementById('view-pricecompare').scrollIntoView({ behavior: 'smooth', block: 'start' });
