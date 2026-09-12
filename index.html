@@ -7430,7 +7430,7 @@ window.moveSelectedDown = moveSelectedDown;
           </div>`;
       }
 
-      return `<div class="dm-card pc-card${activeCls}">
+      return `<div class="dm-card pc-card${activeCls}" id="pc-card-${item.id}">
         <div class="dm-card-main">
           <div class="dm-card-name">${escapeHtml(item.name)} <span class="pc-company">${escapeHtml(item.company)}</span></div>
           ${compareHtml}
@@ -7478,6 +7478,9 @@ window.moveSelectedDown = moveSelectedDown;
     if (!qty || qty <= 0) { qtyEl.focus(); return; }
     if (!total || total <= 0) { totalEl.focus(); return; }
 
+    const wasEditing = !!editingPriceId;
+    const editedId = editingPriceId;
+
     if (editingPriceId) {
       // 수정 모드: 기존 품목 업데이트
       const target = priceItems.find(i => i.id === editingPriceId);
@@ -7512,7 +7515,23 @@ window.moveSelectedDown = moveSelectedDown;
     sourcingQtyEl.value = '';
     sourcingTotalEl.value = '';
     sourcingUrlEl.value = '';
-    nameEl.focus();
+
+    if (wasEditing) {
+      const formContent = document.getElementById('pc-form-content');
+      const formIcon = document.getElementById('pcFormToggleIcon');
+      if (formContent && !formContent.classList.contains('pc-collapsed')) {
+        formContent.classList.add('pc-collapsed');
+        if (formIcon) formIcon.textContent = '▼ 펼치기';
+      }
+      const card = document.getElementById('pc-card-' + editedId);
+      if (card) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.setAttribute('tabindex', '-1');
+        card.focus({ preventScroll: true });
+      }
+    } else {
+      nameEl.focus();
+    }
   }
 
   function editPriceItem(id) {
