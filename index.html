@@ -94,6 +94,12 @@
   html.dark-mode .menu-name,
   html.dark-mode .size-block.focused-block .recipe-text,
   html.dark-mode .dm-card-name { color: #f0f0f0 !important; }
+  html.dark-mode .pc-company { background: #333 !important; color: #ccc !important; }
+  html.dark-mode .pc-coupang-btn { background: #3a2422 !important; color: #ff8a7a !important; border-color: #5a332f !important; }
+  html.dark-mode .pc-price-box { background: #2a2a2a !important; border-color: #3a3a3a !important; }
+  html.dark-mode .pc-price-val { color: #f0f0f0 !important; }
+  html.dark-mode .pc-price-label { color: #999 !important; }
+  html.dark-mode .pc-price-sub { color: #777 !important; }
   html.dark-mode .recipe-text,
   html.dark-mode .trash-item-name,
   html.dark-mode .dm-card-dates b { color: #c2c2c2 !important; }
@@ -792,6 +798,28 @@
     .dm-dday-wrap { align-items: flex-start; }
     .dm-card-actions { display: flex; gap: 6px; flex-shrink: 0; }
   }
+  .pc-company {
+    font-size: 11px; font-weight: 600; color: #888; background: #f3f1ec;
+    border-radius: 6px; padding: 2px 8px;
+  }
+  .pc-card { align-items: flex-start; }
+  .pc-compare-row {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px;
+  }
+  .pc-price-box {
+    display: flex; flex-direction: column; gap: 2px; padding: 6px 12px;
+    background: #faf9f6; border: 1px solid #eee; border-radius: 10px; min-width: 96px;
+  }
+  .pc-price-box.pc-price-empty { opacity: 0.6; }
+  .pc-price-label { font-size: 10.5px; font-weight: 700; color: #999; }
+  .pc-price-val { font-size: 14px; font-weight: 700; color: #1a1a1a; }
+  .pc-price-sub { font-size: 10.5px; color: #aaa; }
+  .pc-coupang-btn {
+    font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 99px;
+    background: #fff1f0; color: #e2361d; border: 1px solid #ffd9d4;
+    text-decoration: none; white-space: nowrap; transition: all 0.15s;
+  }
+  .pc-coupang-btn:hover { background: #ffe2df; }
   .checklist-page .item-edit-input {
     width: 100%; font: inherit; font-size: 15px; color: #1a1a1a;
     background: transparent; border: none; border-bottom: 1.5px solid #1a1a1a;
@@ -1520,6 +1548,7 @@
     <button class="tab-item" id="tab-datemanage" onclick="switchTab('datemanage')"><span class="tab-icon">📅</span>날짜관리</button>
     <button class="tab-item" id="tab-inventory" onclick="switchTab('inventory')"><span class="tab-icon">📦</span>재고표</button>
     <button class="tab-item" id="tab-training" onclick="switchTab('training')"><span class="tab-icon">🎓</span>POS 트레이닝</button>
+    <button class="tab-item" id="tab-pricecompare" onclick="switchTab('pricecompare')"><span class="tab-icon">💰</span>가격비교</button>
   </div>
   <button class="tab-scroll-btn tab-scroll-next" id="tabScrollNext" type="button" aria-label="탭 오른쪽으로 스크롤" onclick="scrollMainTabBar(1)">›</button>
   </div>
@@ -3785,6 +3814,65 @@
     <div id="dm-list" class="dm-list"></div>
     <div id="dm-empty" class="empty" style="display:none;">등록된 항목이 없어요. 위에서 새 항목을 추가해보세요.</div>
   </div>
+
+  <div id="view-pricecompare" class="checklist-page pricecompare-page" style="display:none;">
+    <h1>가격비교</h1>
+    <div class="subtitle">물류배송 개당 가격과 사입 개당 가격을 한 눈에 비교해요</div>
+
+    <div class="dm-form">
+      <div class="dm-form-row">
+        <input type="text" id="pc-input-name" class="dm-input" placeholder="품목이름 (예: 아메리카노 원두 1kg)">
+      </div>
+      <div class="dm-form-row dm-form-row-inline">
+        <div class="dm-field">
+          <label class="dm-field-label">회사명(거래처)</label>
+          <input type="text" id="pc-input-company" class="dm-input" placeholder="예: OO물류">
+        </div>
+      </div>
+      <div class="dm-form-row dm-form-row-inline">
+        <div class="dm-field">
+          <label class="dm-field-label">총 개수</label>
+          <input type="number" id="pc-input-qty" class="dm-input" placeholder="10" min="0" step="1">
+        </div>
+        <div class="dm-field">
+          <label class="dm-field-label">총 금액(원) · 물류배송</label>
+          <input type="number" id="pc-input-total" class="dm-input" placeholder="50000" min="0" step="1">
+        </div>
+      </div>
+      <div class="dm-form-row dm-form-row-inline">
+        <div class="dm-field">
+          <label class="dm-field-label">사입 총 개수</label>
+          <input type="number" id="pc-input-sourcingqty" class="dm-input" placeholder="10" min="0" step="1">
+        </div>
+        <div class="dm-field">
+          <label class="dm-field-label">사입 총 금액(원)</label>
+          <input type="number" id="pc-input-sourcingtotal" class="dm-input" placeholder="55000" min="0" step="1">
+        </div>
+      </div>
+      <div class="dm-form-row dm-form-row-inline">
+        <div class="dm-field">
+          <label class="dm-field-label">사입처 URL (선택)</label>
+          <input type="url" id="pc-input-sourcingurl" class="dm-input" placeholder="사입처 상품 페이지 링크 붙여넣기">
+        </div>
+      </div>
+      <div class="dm-form-actions">
+        <button class="dm-add-btn" id="pc-submit-btn" onclick="addPriceItem()">+ 품목 추가</button>
+        <button class="dm-cancel-btn" id="pc-cancel-btn" onclick="cancelEditPriceItem()" style="display:none;">취소</button>
+      </div>
+    </div>
+
+    <div class="pending-sync-bar" id="pendingSync-pricecompare">
+      <span>⚠️ 변경사항이 아직 저장되지 않았어요</span>
+      <div class="pending-sync-actions">
+        <button class="pending-sync-btn" onclick="applyPriceItems()">변경사항 적용</button>
+        <button class="pending-sync-cancel-btn" onclick="cancelPriceItemsSync()">취소</button>
+      </div>
+    </div>
+    <button type="button" class="trash-toggle-btn" id="pcTrashToggleBtn" onclick="togglePriceTrash()" style="display:none; margin:0 0 12px;">🗑 삭제된 품목 (<span id="pcTrashCount">0</span>)</button>
+    <div class="trash-panel" id="pcTrashPanel"></div>
+    <div id="pc-list" class="dm-list"></div>
+    <div id="pc-empty" class="empty" style="display:none;">등록된 품목이 없어요. 위에서 새 품목을 추가해보세요.</div>
+  </div>
 </div>
 
 <!-- 체크리스트 클라우드 저장용 Firebase (Firestore) -->
@@ -3805,7 +3893,7 @@ const checklistDb = firebase.firestore();
 
 // 체크리스트 구성(항목 텍스트)/날짜관리처럼 "적용" 버튼을 눌러야만 파이어베이스에 반영되는
 // 화면들을 위한 공통 상태 표시 헬퍼입니다. type: 'opening' | 'closing' | 'datemanage'
-const pendingSyncState = { opening: false, closing: false, datemanage: false, recipes: false };
+const pendingSyncState = { opening: false, closing: false, datemanage: false, recipes: false, pricecompare: false };
 function updatePendingSyncUI(type, isDirty) {
   pendingSyncState[type] = isDirty;
   const bar = document.getElementById('pendingSync-' + type);
@@ -3814,8 +3902,9 @@ function updatePendingSyncUI(type, isDirty) {
 window.addEventListener('beforeunload', function (e) {
   const isEditingRecipe = typeof editingRecipeId !== 'undefined' && editingRecipeId !== null;
   const isEditingDateItem = typeof window.isDateManageEditing === 'function' && window.isDateManageEditing();
-  if (pendingSyncState.opening || pendingSyncState.closing || pendingSyncState.datemanage || pendingSyncState.recipes
-      || isEditingRecipe || isEditingDateItem) {
+  const isEditingPriceItem = typeof window.isPriceCompareEditing === 'function' && window.isPriceCompareEditing();
+  if (pendingSyncState.opening || pendingSyncState.closing || pendingSyncState.datemanage || pendingSyncState.recipes || pendingSyncState.pricecompare
+      || isEditingRecipe || isEditingDateItem || isEditingPriceItem) {
     e.preventDefault();
     e.returnValue = '';
   }
@@ -5891,18 +5980,21 @@ function switchTab(tab) {
   // 메뉴/항목을 수정하던 중이면, 저장하지 않고 탭을 이동해도 되는지 먼저 확인합니다.
   const isEditingRecipe = typeof editingRecipeId !== 'undefined' && editingRecipeId !== null;
   const isEditingDateItem = typeof window.isDateManageEditing === 'function' && window.isDateManageEditing();
-  if (isEditingRecipe || isEditingDateItem) {
+  const isEditingPriceItem = typeof window.isPriceCompareEditing === 'function' && window.isPriceCompareEditing();
+  if (isEditingRecipe || isEditingDateItem || isEditingPriceItem) {
     if (!confirm('수정 중인 내용이 있어요. 저장하지 않고 다른 탭으로 이동할까요?')) return;
   }
   if (isEditingRecipe && typeof cancelEditRecipeItem === 'function') cancelEditRecipeItem();
   if (isEditingDateItem && typeof cancelEditDateItem === 'function') cancelEditDateItem();
+  if (isEditingPriceItem && typeof cancelEditPriceItem === 'function') cancelEditPriceItem();
 
   // 다른 탭으로 이동할 때는 열려있던 휴지통 패널과 버튼 상태를 모두 원래대로 되돌립니다.
   if (typeof closeRecipeTrash === 'function') closeRecipeTrash();
   if (typeof closeChecklistTrash === 'function') { closeChecklistTrash('opening'); closeChecklistTrash('closing'); }
   if (typeof closeDateTrash === 'function') closeDateTrash();
+  if (typeof closePriceTrash === 'function') closePriceTrash();
 
-  ['recipe', 'opening', 'closing', 'inventory', 'training', 'datemanage'].forEach(t => {
+  ['recipe', 'opening', 'closing', 'inventory', 'training', 'datemanage', 'pricecompare'].forEach(t => {
     document.getElementById('view-' + t).style.display = (t === tab) ? '' : 'none';
     document.getElementById('tab-' + t).classList.toggle('active', t === tab);
   });
@@ -7174,6 +7266,384 @@ window.moveSelectedDown = moveSelectedDown;
   window.cancelEditDateItem = cancelEditDateItem;
   window.deleteDateItem = deleteDateItem;
   window.refreshDateItem = refreshDateItem;
+})();
+</script>
+
+<script>
+/* ============================================================
+   가격비교 탭 - 물류배송 단가 vs 사입(쿠팡 등) 단가 비교
+   개당 가격은 총금액 ÷ 총개수로 자동 계산되고,
+   회사명+품목이름으로 쿠팡 검색 링크를 자동 생성합니다.
+============================================================ */
+(function () {
+  const PC_STORAGE_KEY = 'price-compare-items-v1';
+
+  // 클라우드(Firestore)에서 아직 못 받아왔을 때 화면을 바로 그릴 수 있도록 쓰는 로컬 캐시입니다.
+  function loadPriceItems() {
+    try {
+      const raw = localStorage.getItem(PC_STORAGE_KEY);
+      if (!raw) return [];
+      const data = JSON.parse(raw);
+      return Array.isArray(data) ? data : [];
+    } catch (e) { return []; }
+  }
+
+  // Firestore에서 가격비교 항목 전체를 불러옵니다. 매장의 모든 기기가 같은 문서를 봅니다.
+  const PC_DOC_REF = checklistDb.collection('priceCompare').doc('items');
+  async function loadPriceItemsCloud() {
+    const docSnap = await PC_DOC_REF.get();
+    if (docSnap.exists && Array.isArray(docSnap.data().items)) return docSnap.data().items;
+    return null; // 클라우드에 아직 데이터가 없음 (최초 실행)
+  }
+
+  // 로컬(오프라인 대비 백업)에는 바로 저장하되, Firestore(기기 간 공유)는
+  // "변경사항 적용" 버튼을 누르기 전까지 반영하지 않습니다.
+  function savePriceItemsLocal() {
+    try { localStorage.setItem(PC_STORAGE_KEY, JSON.stringify(priceItems)); } catch (e) {}
+    updatePendingSyncUI('pricecompare', true);
+  }
+
+  function syncPriceItemsToCloud() {
+    PC_DOC_REF.set({
+      items: priceItems,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }).then(() => {
+      lastSyncedPriceItems = JSON.parse(JSON.stringify(priceItems));
+      updatePendingSyncUI('pricecompare', false);
+    }).catch(e => {
+      console.error('가격비교 저장 실패:', e);
+      alert('저장에 실패했어요. 네트워크 상태를 확인하고 다시 시도해주세요.');
+    });
+  }
+
+  function applyPriceItems() { syncPriceItemsToCloud(); }
+  window.applyPriceItems = applyPriceItems;
+
+  // "변경사항 적용" 전까지의 로컬 편집 내용을 모두 버리고 마지막으로 저장된 상태로 되돌립니다.
+  function cancelPriceItemsSync() {
+    if (lastSyncedPriceItems === null) return;
+    if (!confirm('저장하지 않은 변경사항을 모두 취소하고 되돌릴까요?')) return;
+    priceItems = JSON.parse(JSON.stringify(lastSyncedPriceItems));
+    try { localStorage.setItem(PC_STORAGE_KEY, JSON.stringify(priceItems)); } catch (e) {}
+    if (editingPriceId !== null) cancelEditPriceItem();
+    updatePendingSyncUI('pricecompare', false);
+    renderPriceItems();
+    updatePriceTrashUI();
+  }
+  window.cancelPriceItemsSync = cancelPriceItemsSync;
+
+  let priceItems = loadPriceItems(); // 클라우드 데이터가 도착하기 전, 로컬 캐시로 우선 화면 표시
+  let lastSyncedPriceItems = null; // 마지막으로 저장(동기화)된 상태의 스냅샷 - "취소" 시 이 상태로 되돌립니다.
+  let editingPriceId = null; // 수정 중인 품목 id (null이면 신규 추가 모드)
+
+  function escapeHtml(str) {
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function formatWon(n) {
+    const num = Number(n) || 0;
+    return num.toLocaleString('ko-KR', { maximumFractionDigits: 0 });
+  }
+
+  // 회사명 + 품목이름으로 쿠팡 검색 URL을 자동 생성합니다.
+  function coupangSearchUrl(company, name) {
+    const q = [company, name].filter(Boolean).join(' ').trim();
+    return 'https://www.coupang.com/np/search?q=' + encodeURIComponent(q);
+  }
+
+  function renderPriceItems() {
+    const listEl = document.getElementById('pc-list');
+    const emptyEl = document.getElementById('pc-empty');
+    if (!listEl) return;
+
+    const visible = priceItems.filter(i => !i.deleted);
+    if (!visible.length) {
+      listEl.innerHTML = '';
+      emptyEl.style.display = '';
+      return;
+    }
+    emptyEl.style.display = 'none';
+
+    listEl.innerHTML = visible.map(item => {
+      const unitPrice = item.qty > 0 ? item.total / item.qty : 0;
+      const hasSourcing = !!item.sourcingQty && !!item.sourcingTotal;
+      const sourcingPrice = hasSourcing ? item.sourcingTotal / item.sourcingQty : null;
+      const activeCls = item.id === editingPriceId ? ' dm-card-editing' : '';
+      const sourcingLabel = '🛒 사입가';
+      const linkUrl = item.sourcingUrl || coupangSearchUrl(item.company, item.name);
+      const linkText = item.sourcingUrl ? '사입처 링크 열기' : '쿠팡에서 검색';
+
+      let compareHtml;
+      if (hasSourcing) {
+        const diff = Math.abs(unitPrice - sourcingPrice);
+        let verdict, verdictClass;
+        if (unitPrice < sourcingPrice) { verdict = `물류가 ${formatWon(diff)}원 저렴`; verdictClass = 'ok'; }
+        else if (sourcingPrice < unitPrice) { verdict = `사입이 ${formatWon(diff)}원 저렴`; verdictClass = 'soon'; }
+        else { verdict = '가격 동일'; verdictClass = 'ok'; }
+        compareHtml = `
+          <div class="pc-compare-row">
+            <div class="pc-price-box">
+              <span class="pc-price-label">📦 물류배송</span>
+              <span class="pc-price-val">${formatWon(unitPrice)}원</span>
+              <span class="pc-price-sub">${formatWon(item.qty)}개 · 총 ${formatWon(item.total)}원</span>
+            </div>
+            <div class="pc-price-box">
+              <span class="pc-price-label">${sourcingLabel}</span>
+              <span class="pc-price-val">${formatWon(sourcingPrice)}원</span>
+              <span class="pc-price-sub">${formatWon(item.sourcingQty)}개 · 총 ${formatWon(item.sourcingTotal)}원</span>
+            </div>
+            <div class="dm-dday ${verdictClass}">${verdict}</div>
+          </div>`;
+      } else {
+        compareHtml = `
+          <div class="pc-compare-row">
+            <div class="pc-price-box">
+              <span class="pc-price-label">📦 물류배송</span>
+              <span class="pc-price-val">${formatWon(unitPrice)}원</span>
+              <span class="pc-price-sub">${formatWon(item.qty)}개 · 총 ${formatWon(item.total)}원</span>
+            </div>
+            <div class="pc-price-box pc-price-empty"><span class="pc-price-label">${sourcingLabel}</span><span class="pc-price-val">가격 미입력</span></div>
+          </div>`;
+      }
+
+      return `<div class="dm-card pc-card${activeCls}">
+        <div class="dm-card-main">
+          <div class="dm-card-name">${escapeHtml(item.name)} <span class="pc-company">${escapeHtml(item.company)}</span></div>
+          ${compareHtml}
+        </div>
+        <div class="dm-card-footer">
+          <div class="dm-dday-wrap"><a class="pc-coupang-btn" href="${linkUrl}" target="_blank" rel="noopener noreferrer">${linkText}</a></div>
+          <div class="dm-card-actions">
+            <button class="dm-card-edit" onclick="editPriceItem('${item.id}')" title="수정">✎</button>
+            <button class="dm-card-delete" onclick="deletePriceItem('${item.id}')" title="삭제">✕</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function getFormEls() {
+    return {
+      nameEl: document.getElementById('pc-input-name'),
+      companyEl: document.getElementById('pc-input-company'),
+      qtyEl: document.getElementById('pc-input-qty'),
+      totalEl: document.getElementById('pc-input-total'),
+      sourcingQtyEl: document.getElementById('pc-input-sourcingqty'),
+      sourcingTotalEl: document.getElementById('pc-input-sourcingtotal'),
+      sourcingUrlEl: document.getElementById('pc-input-sourcingurl'),
+      btnEl: document.getElementById('pc-submit-btn'),
+      cancelEl: document.getElementById('pc-cancel-btn')
+    };
+  }
+
+  function addPriceItem() {
+    const { nameEl, companyEl, qtyEl, totalEl, sourcingQtyEl, sourcingTotalEl, sourcingUrlEl, btnEl, cancelEl } = getFormEls();
+
+    const name = nameEl.value.trim();
+    const company = companyEl.value.trim();
+    const qty = Number(qtyEl.value);
+    const total = Number(totalEl.value);
+    const sourcingQtyRaw = sourcingQtyEl.value.trim();
+    const sourcingTotalRaw = sourcingTotalEl.value.trim();
+    const sourcingQty = sourcingQtyRaw === '' ? null : Number(sourcingQtyRaw);
+    const sourcingTotal = sourcingTotalRaw === '' ? null : Number(sourcingTotalRaw);
+    const sourcingUrl = sourcingUrlEl.value.trim();
+
+    if (!name) { nameEl.focus(); return; }
+    if (!company) { companyEl.focus(); return; }
+    if (!qty || qty <= 0) { qtyEl.focus(); return; }
+    if (!total || total <= 0) { totalEl.focus(); return; }
+
+    if (editingPriceId) {
+      // 수정 모드: 기존 품목 업데이트
+      const target = priceItems.find(i => i.id === editingPriceId);
+      if (target) {
+        target.name = name;
+        target.company = company;
+        target.qty = qty;
+        target.total = total;
+        target.sourcingQty = sourcingQty;
+        target.sourcingTotal = sourcingTotal;
+        target.sourcingUrl = sourcingUrl;
+        delete target.coupangQty; delete target.coupangTotal; delete target.coupangPrice; // 이전 버전 필드 정리
+      }
+      editingPriceId = null;
+      btnEl.textContent = '+ 품목 추가';
+      cancelEl.style.display = 'none';
+    } else {
+      // 신규 추가
+      priceItems.push({
+        id: 'pc-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+        name, company, qty, total, sourcingQty, sourcingTotal, sourcingUrl
+      });
+    }
+
+    savePriceItemsLocal();
+    renderPriceItems();
+
+    nameEl.value = '';
+    companyEl.value = '';
+    qtyEl.value = '';
+    totalEl.value = '';
+    sourcingQtyEl.value = '';
+    sourcingTotalEl.value = '';
+    sourcingUrlEl.value = '';
+    nameEl.focus();
+  }
+
+  function editPriceItem(id) {
+    const item = priceItems.find(i => i.id === id);
+    if (!item) return;
+    const { nameEl, companyEl, qtyEl, totalEl, sourcingQtyEl, sourcingTotalEl, sourcingUrlEl, btnEl, cancelEl } = getFormEls();
+
+    editingPriceId = id;
+    nameEl.value = item.name;
+    companyEl.value = item.company;
+    qtyEl.value = item.qty;
+    totalEl.value = item.total;
+    sourcingQtyEl.value = (item.sourcingQty === null || item.sourcingQty === undefined) ? '' : item.sourcingQty;
+    sourcingTotalEl.value = (item.sourcingTotal === null || item.sourcingTotal === undefined) ? '' : item.sourcingTotal;
+    sourcingUrlEl.value = item.sourcingUrl || '';
+    btnEl.textContent = '수정 완료';
+    cancelEl.style.display = '';
+
+    renderPriceItems();
+    nameEl.focus();
+    document.getElementById('view-pricecompare').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  window.editPriceItem = editPriceItem;
+
+  function cancelEditPriceItem() {
+    editingPriceId = null;
+    const { nameEl, companyEl, qtyEl, totalEl, sourcingQtyEl, sourcingTotalEl, sourcingUrlEl, btnEl, cancelEl } = getFormEls();
+    nameEl.value = '';
+    companyEl.value = '';
+    qtyEl.value = '';
+    totalEl.value = '';
+    sourcingQtyEl.value = '';
+    sourcingTotalEl.value = '';
+    sourcingUrlEl.value = '';
+    btnEl.textContent = '+ 품목 추가';
+    cancelEl.style.display = 'none';
+    renderPriceItems();
+  }
+  window.cancelEditPriceItem = cancelEditPriceItem;
+  window.isPriceCompareEditing = () => editingPriceId !== null;
+
+  function deletePriceItem(id) {
+    const target = priceItems.find(i => i.id === id);
+    const itemName = target ? target.name : '이 품목';
+    if (!confirm(`"${itemName}" 품목을 휴지통으로 이동할까요?\n삭제된 품목은 "삭제된 품목" 목록에서 언제든 복구할 수 있어요.`)) return;
+
+    if (editingPriceId === id) cancelEditPriceItem();
+    // 실제로 지우지 않고 "삭제됨" 표시만 해서 목록에서 숨기고, 휴지통에서 복구할 수 있게 합니다.
+    if (target) { target.deleted = true; target.deletedAt = Date.now(); }
+    savePriceItemsLocal();
+    syncPriceItemsToCloud();
+    renderPriceItems();
+    updatePriceTrashUI();
+  }
+  window.deletePriceItem = deletePriceItem;
+
+  // 휴지통에 있는 품목을 원래대로 복구합니다.
+  function restorePriceItem(id) {
+    const target = priceItems.find(i => i.id === id);
+    if (!target) return;
+    delete target.deleted;
+    delete target.deletedAt;
+    savePriceItemsLocal();
+    syncPriceItemsToCloud();
+    renderPriceItems();
+    updatePriceTrashUI();
+  }
+  window.restorePriceItem = restorePriceItem;
+
+  // 가격비교 휴지통 패널을 펼치거나 접습니다.
+  function togglePriceTrash() {
+    const panel = document.getElementById('pcTrashPanel');
+    panel.classList.toggle('show');
+    const isOpen = panel.classList.contains('show');
+    const btn = document.getElementById('pcTrashToggleBtn');
+    if (btn) btn.classList.toggle('active', isOpen);
+    if (isOpen) renderPriceTrash();
+    const list = document.getElementById('pc-list');
+    const emptyEl = document.getElementById('pc-empty');
+    if (isOpen) {
+      if (list) list.style.display = 'none';
+      if (emptyEl) emptyEl.style.display = 'none';
+    } else {
+      if (list) list.style.display = '';
+      renderPriceItems();
+    }
+  }
+  window.togglePriceTrash = togglePriceTrash;
+
+  // 휴지통을 강제로 닫고 버튼/화면 상태를 원래대로 되돌립니다. (다른 탭으로 이동할 때 사용)
+  function closePriceTrash() {
+    const panel = document.getElementById('pcTrashPanel');
+    if (!panel || !panel.classList.contains('show')) return;
+    panel.classList.remove('show');
+    const btn = document.getElementById('pcTrashToggleBtn');
+    if (btn) btn.classList.remove('active');
+    const list = document.getElementById('pc-list');
+    if (list) list.style.display = '';
+    renderPriceItems();
+  }
+  window.closePriceTrash = closePriceTrash;
+
+  // 휴지통 패널 내용을 그립니다.
+  function renderPriceTrash() {
+    const panel = document.getElementById('pcTrashPanel');
+    if (!panel) return;
+    const deletedItems = priceItems.filter(i => i.deleted).sort((a, b) => (b.deletedAt || 0) - (a.deletedAt || 0));
+    if (!deletedItems.length) {
+      panel.innerHTML = '<div class="trash-panel-title">삭제된 품목</div><div class="trash-empty-msg">삭제된 품목이 없어요.</div>';
+      return;
+    }
+    panel.innerHTML = '<div class="trash-panel-title">삭제된 품목</div>' + deletedItems.map(item => `
+      <div class="trash-item">
+        <span class="trash-item-name">${escapeHtml(item.name)}</span>
+        <button type="button" class="trash-restore-btn" onclick="restorePriceItem('${item.id}')">복구</button>
+      </div>`).join('');
+  }
+
+  // 휴지통 토글 버튼의 표시 여부와 개수를 최신 상태로 갱신합니다.
+  function updatePriceTrashUI() {
+    const btn = document.getElementById('pcTrashToggleBtn');
+    if (!btn) return;
+    const count = priceItems.filter(i => i.deleted).length;
+    const countEl = document.getElementById('pcTrashCount');
+    if (countEl) countEl.textContent = count;
+    btn.style.display = count > 0 ? '' : 'none';
+    const panel = document.getElementById('pcTrashPanel');
+    if (count === 0) {
+      closePriceTrash();
+    }
+    else if (panel && panel.classList.contains('show')) renderPriceTrash();
+  }
+
+  renderPriceItems();
+  updatePriceTrashUI();
+
+  // 클라우드에서 최신 가격비교 데이터를 불러와 화면을 갱신합니다. (기기 간 공유)
+  (async function initCloudPriceItems() {
+    try {
+      const cloudItems = await loadPriceItemsCloud();
+      if (cloudItems) {
+        priceItems = cloudItems;
+      } else if (priceItems.length > 0) {
+        // 클라우드엔 아직 없지만 이 기기의 로컬 캐시에 실제 데이터가 있는 경우에만 최초 1회 업로드합니다.
+        syncPriceItemsToCloud();
+      }
+      if (lastSyncedPriceItems === null) lastSyncedPriceItems = JSON.parse(JSON.stringify(priceItems));
+    } catch (e) {
+      console.error('가격비교 클라우드 불러오기 실패, 로컬 데이터 사용:', e);
+    }
+    if (editingPriceId === null) renderPriceItems();
+    updatePriceTrashUI();
+  })();
+
+  window.addPriceItem = addPriceItem;
 })();
 </script>
 
