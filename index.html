@@ -845,6 +845,25 @@
     text-decoration: none; white-space: nowrap; transition: all 0.15s;
   }
   .pc-naver-btn:hover { background: #d9f7e5; }
+  .pc-danawa-btn {
+    font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 99px;
+    background: #eef4ff; color: #2563eb; border: 1px solid #c9dcff;
+    text-decoration: none; white-space: nowrap; transition: all 0.15s;
+  }
+  .pc-danawa-btn:hover { background: #dce9ff; }
+  .pc-updated { font-size: 10.5px; color: #888; margin-top: 2px; }
+  .pc-updated.none { color: #bbb; }
+  /* 품목 추가 폼 - 물류배송 / 사입 정보 구역 구분 */
+  .pc-section { display: flex; flex-direction: column; gap: 10px; border-radius: 12px; padding: 12px; }
+  .pc-section-title { font-size: 13px; font-weight: 800; color: #1a1a1a; }
+  .pc-section-title small { font-weight: 600; color: #999; margin-left: 4px; }
+  .pc-section-logi { background: #f5f7fa; border: 1px solid #e1e6ee; }
+  .pc-section-src { background: #fff8ec; border: 1px solid #f3dcae; }
+  html.dark-mode .pc-danawa-btn { background: #1d2a44 !important; color: #8db4ff !important; border-color: #2f4a7a !important; }
+  html.dark-mode .pc-updated { color: #888 !important; }
+  html.dark-mode .pc-section-title { color: #eee !important; }
+  html.dark-mode .pc-section-logi { background: #25282d !important; border-color: #353a42 !important; }
+  html.dark-mode .pc-section-src { background: #2e2a22 !important; border-color: #4a4130 !important; }
   .checklist-page .item-edit-input {
     width: 100%; font: inherit; font-size: 15px; color: #1a1a1a;
     background: transparent; border: none; border-bottom: 1.5px solid #1a1a1a;
@@ -3859,6 +3878,8 @@
           <input type="text" id="pc-input-company" class="dm-input" placeholder="예: OO식품">
         </div>
       </div>
+      <div class="pc-section pc-section-logi">
+      <div class="pc-section-title">📦 물류배송 정보</div>
       <div class="dm-form-row dm-form-row-inline">
         <div class="dm-field">
           <label class="dm-field-label">총 개수</label>
@@ -3869,6 +3890,9 @@
           <input type="number" id="pc-input-total" class="dm-input" placeholder="50000" min="0" step="1">
         </div>
       </div>
+      </div>
+      <div class="pc-section pc-section-src">
+      <div class="pc-section-title">🛒 사입 정보 1 <small>(선택 · 수정하면 날짜/시간이 기록돼요)</small></div>
       <div class="dm-form-row dm-form-row-inline">
         <div class="dm-field">
           <label class="dm-field-label">사입 총 개수</label>
@@ -3884,6 +3908,26 @@
           <label class="dm-field-label">사입처 URL (선택)</label>
           <input type="url" id="pc-input-sourcingurl" class="dm-input" placeholder="사입처 상품 페이지 링크 붙여넣기">
         </div>
+      </div>
+      </div>
+      <div class="pc-section pc-section-src">
+      <div class="pc-section-title">🛒 사입 정보 2 <small>(선택 · 사입 정보 1과 따로 수정 시간이 기록돼요)</small></div>
+      <div class="dm-form-row dm-form-row-inline">
+        <div class="dm-field">
+          <label class="dm-field-label">사입 총 개수</label>
+          <input type="number" id="pc-input-sourcing2qty" class="dm-input" placeholder="10" min="0" step="1">
+        </div>
+        <div class="dm-field">
+          <label class="dm-field-label">사입 총 금액(원)</label>
+          <input type="number" id="pc-input-sourcing2total" class="dm-input" placeholder="52000" min="0" step="1">
+        </div>
+      </div>
+      <div class="dm-form-row dm-form-row-inline">
+        <div class="dm-field">
+          <label class="dm-field-label">사입처 URL (선택)</label>
+          <input type="url" id="pc-input-sourcing2url" class="dm-input" placeholder="사입처 상품 페이지 링크 붙여넣기">
+        </div>
+      </div>
       </div>
       <div class="dm-form-actions">
         <button class="dm-add-btn" id="pc-submit-btn" onclick="addPriceItem()">+ 품목 추가</button>
@@ -7400,6 +7444,20 @@ window.moveSelectedDown = moveSelectedDown;
     return 'https://search.shopping.naver.com/search/all?query=' + encodeURIComponent(q);
   }
 
+  // 회사명 + 품목이름으로 다나와 검색 URL을 자동 생성합니다.
+  function danawaSearchUrl(company, name) {
+    const q = [company, name].filter(Boolean).join(' ').trim();
+    return 'https://search.danawa.com/dsearch.php?query=' + encodeURIComponent(q);
+  }
+
+  // 사입정보 수정 시각 표시용 (예: 2026.12.05 14:30)
+  function formatDateTime(ts) {
+    const d = new Date(ts);
+    if (isNaN(d.getTime())) return '';
+    const p = n => String(n).padStart(2, '0');
+    return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
   function renderPriceItems() {
     const listEl = document.getElementById('pc-list');
     const emptyEl = document.getElementById('pc-empty');
@@ -7415,46 +7473,66 @@ window.moveSelectedDown = moveSelectedDown;
 
     listEl.innerHTML = visible.map(item => {
       const unitPrice = item.qty > 0 ? item.total / item.qty : 0;
-      const hasSourcing = !!item.sourcingQty && !!item.sourcingTotal;
-      const sourcingPrice = hasSourcing ? item.sourcingTotal / item.sourcingQty : null;
       const activeCls = item.id === editingPriceId ? ' dm-card-editing' : '';
-      const sourcingLabel = '🛒 사입가';
-      const linkUrl = item.sourcingUrl || coupangSearchUrl(item.company, item.name);
-      const linkText = item.sourcingUrl ? '사입처 링크 열기' : '쿠팡에서 검색';
       const naverUrl = naverShoppingSearchUrl(item.company, item.name);
+      const danawaUrl = danawaSearchUrl(item.company, item.name);
 
-      let compareHtml;
-      if (hasSourcing) {
-        const diff = Math.abs(unitPrice - sourcingPrice);
+      // 사입 정보 1, 2 - 각각 가격/URL/수정 시각을 따로 관리합니다.
+      const srcs = [
+        { n: 1, qty: item.sourcingQty,  total: item.sourcingTotal,  url: item.sourcingUrl,  at: item.sourcingUpdatedAt },
+        { n: 2, qty: item.sourcing2Qty, total: item.sourcing2Total, url: item.sourcing2Url, at: item.sourcing2UpdatedAt }
+      ].map(x => {
+        const hasPrice = !!x.qty && !!x.total;
+        return Object.assign(x, { hasPrice, price: hasPrice ? x.total / x.qty : null, hasInfo: hasPrice || !!x.url });
+      });
+      const shown = srcs.filter(x => x.n === 1 || x.hasInfo); // 사입 2는 입력했을 때만 표시
+      const multi = shown.length > 1;
+
+      const srcBox = x => {
+        const label = '🛒 사입가' + (multi ? ' ' + x.n : '');
+        const updated = !x.hasInfo ? '' : (x.at
+          ? `<div class="pc-updated">🕒 수정: ${formatDateTime(x.at)}</div>`
+          : `<div class="pc-updated none">🕒 수정일 기록 없음</div>`);
+        if (x.hasPrice) {
+          return `<div class="pc-price-box">
+              <span class="pc-price-label">${label}</span>
+              <span class="pc-price-val">${formatWon(x.price)}원</span>
+              <span class="pc-price-sub">${formatWon(x.qty)}개 · 총 ${formatWon(x.total)}원</span>
+              ${updated}
+            </div>`;
+        }
+        return `<div class="pc-price-box pc-price-empty"><span class="pc-price-label">${label}</span><span class="pc-price-val">가격 미입력</span>${updated}</div>`;
+      };
+
+      const priced = srcs.filter(x => x.hasPrice);
+      let verdictHtml = '';
+      if (priced.length) {
+        const best = priced.reduce((m, x) => (x.price < m.price ? x : m), priced[0]);
+        const diff = Math.abs(unitPrice - best.price);
+        const suffix = priced.length > 1 ? ` (최저 사입${best.n} 기준)` : '';
         let verdict, verdictClass;
-        if (unitPrice < sourcingPrice) { verdict = `물류가 개당 ${formatWon(diff)}원 저렴`; verdictClass = 'ok'; }
-        else if (sourcingPrice < unitPrice) { verdict = `사입이 개당 ${formatWon(diff)}원 저렴`; verdictClass = 'soon'; }
+        if (unitPrice < best.price) { verdict = `물류가 개당 ${formatWon(diff)}원 저렴`; verdictClass = 'ok'; }
+        else if (best.price < unitPrice) { verdict = `사입이 개당 ${formatWon(diff)}원 저렴`; verdictClass = 'soon'; }
         else { verdict = '가격 동일'; verdictClass = 'ok'; }
-        compareHtml = `
-          <div class="pc-compare-row">
-            <div class="pc-price-box">
-              <span class="pc-price-label">📦 물류배송</span>
-              <span class="pc-price-val">${formatWon(unitPrice)}원</span>
-              <span class="pc-price-sub">${formatWon(item.qty)}개 · 총 ${formatWon(item.total)}원</span>
-            </div>
-            <div class="pc-price-box">
-              <span class="pc-price-label">${sourcingLabel}</span>
-              <span class="pc-price-val">${formatWon(sourcingPrice)}원</span>
-              <span class="pc-price-sub">${formatWon(item.sourcingQty)}개 · 총 ${formatWon(item.sourcingTotal)}원</span>
-            </div>
-            <div class="dm-dday ${verdictClass}">${verdict}</div>
-          </div>`;
-      } else {
-        compareHtml = `
-          <div class="pc-compare-row">
-            <div class="pc-price-box">
-              <span class="pc-price-label">📦 물류배송</span>
-              <span class="pc-price-val">${formatWon(unitPrice)}원</span>
-              <span class="pc-price-sub">${formatWon(item.qty)}개 · 총 ${formatWon(item.total)}원</span>
-            </div>
-            <div class="pc-price-box pc-price-empty"><span class="pc-price-label">${sourcingLabel}</span><span class="pc-price-val">가격 미입력</span></div>
-          </div>`;
+        verdictHtml = `<div class="dm-dday ${verdictClass}">${verdict}${suffix}</div>`;
       }
+
+      const compareHtml = `
+          <div class="pc-compare-row">
+            <div class="pc-price-box">
+              <span class="pc-price-label">📦 물류배송</span>
+              <span class="pc-price-val">${formatWon(unitPrice)}원</span>
+              <span class="pc-price-sub">${formatWon(item.qty)}개 · 총 ${formatWon(item.total)}원</span>
+            </div>
+            ${shown.map(srcBox).join('')}
+            ${verdictHtml}
+          </div>`;
+
+      // 사입처 링크: URL이 있으면 각각 버튼으로, 하나도 없으면 쿠팡 검색 버튼
+      const urlSrcs = srcs.filter(x => x.url);
+      const linkBtns = urlSrcs.length
+        ? urlSrcs.map(x => `<a class="pc-coupang-btn" href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer">사입처${urlSrcs.length > 1 || x.n === 2 ? ' ' + x.n : ''} 링크 열기</a>`).join('')
+        : `<a class="pc-coupang-btn" href="${coupangSearchUrl(item.company, item.name)}" target="_blank" rel="noopener noreferrer">쿠팡에서 검색</a>`;
 
       return `<div class="dm-card pc-card${activeCls}" id="pc-card-${item.id}">
         <div class="dm-card-main">
@@ -7463,8 +7541,9 @@ window.moveSelectedDown = moveSelectedDown;
         </div>
         <div class="dm-card-footer">
           <div class="dm-dday-wrap">
-            <a class="pc-coupang-btn" href="${linkUrl}" target="_blank" rel="noopener noreferrer">${linkText}</a>
+            ${linkBtns}
             <a class="pc-naver-btn" href="${naverUrl}" target="_blank" rel="noopener noreferrer">네이버쇼핑 검색</a>
+            <a class="pc-danawa-btn" href="${danawaUrl}" target="_blank" rel="noopener noreferrer">다나와 검색</a>
           </div>
           <div class="dm-card-actions">
             <button class="dm-card-edit" onclick="editPriceItem('${item.id}')" title="수정">✎</button>
@@ -7484,13 +7563,16 @@ window.moveSelectedDown = moveSelectedDown;
       sourcingQtyEl: document.getElementById('pc-input-sourcingqty'),
       sourcingTotalEl: document.getElementById('pc-input-sourcingtotal'),
       sourcingUrlEl: document.getElementById('pc-input-sourcingurl'),
+      sourcing2QtyEl: document.getElementById('pc-input-sourcing2qty'),
+      sourcing2TotalEl: document.getElementById('pc-input-sourcing2total'),
+      sourcing2UrlEl: document.getElementById('pc-input-sourcing2url'),
       btnEl: document.getElementById('pc-submit-btn'),
       cancelEl: document.getElementById('pc-cancel-btn')
     };
   }
 
   function addPriceItem() {
-    const { nameEl, companyEl, qtyEl, totalEl, sourcingQtyEl, sourcingTotalEl, sourcingUrlEl, btnEl, cancelEl } = getFormEls();
+    const { nameEl, companyEl, qtyEl, totalEl, sourcingQtyEl, sourcingTotalEl, sourcingUrlEl, sourcing2QtyEl, sourcing2TotalEl, sourcing2UrlEl, btnEl, cancelEl } = getFormEls();
 
     const name = nameEl.value.trim();
     const company = companyEl.value.trim();
@@ -7501,6 +7583,11 @@ window.moveSelectedDown = moveSelectedDown;
     const sourcingQty = sourcingQtyRaw === '' ? null : Number(sourcingQtyRaw);
     const sourcingTotal = sourcingTotalRaw === '' ? null : Number(sourcingTotalRaw);
     const sourcingUrl = sourcingUrlEl.value.trim();
+    const s2QtyRaw = sourcing2QtyEl.value.trim();
+    const s2TotalRaw = sourcing2TotalEl.value.trim();
+    const sourcing2Qty = s2QtyRaw === '' ? null : Number(s2QtyRaw);
+    const sourcing2Total = s2TotalRaw === '' ? null : Number(s2TotalRaw);
+    const sourcing2Url = sourcing2UrlEl.value.trim();
 
     if (!name) { nameEl.focus(); return; }
     if (!company) { companyEl.focus(); return; }
@@ -7517,9 +7604,22 @@ window.moveSelectedDown = moveSelectedDown;
         target.company = company;
         target.qty = qty;
         target.total = total;
+        const sourcingChanged =
+          (target.sourcingQty ?? null) !== sourcingQty ||
+          (target.sourcingTotal ?? null) !== sourcingTotal ||
+          (target.sourcingUrl || '') !== sourcingUrl;
         target.sourcingQty = sourcingQty;
         target.sourcingTotal = sourcingTotal;
         target.sourcingUrl = sourcingUrl;
+        if (sourcingChanged) target.sourcingUpdatedAt = Date.now();
+        const sourcing2Changed =
+          (target.sourcing2Qty ?? null) !== sourcing2Qty ||
+          (target.sourcing2Total ?? null) !== sourcing2Total ||
+          (target.sourcing2Url || '') !== sourcing2Url;
+        target.sourcing2Qty = sourcing2Qty;
+        target.sourcing2Total = sourcing2Total;
+        target.sourcing2Url = sourcing2Url;
+        if (sourcing2Changed) target.sourcing2UpdatedAt = (sourcing2Qty || sourcing2Total || sourcing2Url) ? Date.now() : null;
         delete target.coupangQty; delete target.coupangTotal; delete target.coupangPrice; // 이전 버전 필드 정리
       }
       editingPriceId = null;
@@ -7530,7 +7630,10 @@ window.moveSelectedDown = moveSelectedDown;
       const newId = 'pc-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
       priceItems.push({
         id: newId,
-        name, company, qty, total, sourcingQty, sourcingTotal, sourcingUrl
+        name, company, qty, total, sourcingQty, sourcingTotal, sourcingUrl,
+        sourcingUpdatedAt: (sourcingQty || sourcingTotal || sourcingUrl) ? Date.now() : null,
+        sourcing2Qty, sourcing2Total, sourcing2Url,
+        sourcing2UpdatedAt: (sourcing2Qty || sourcing2Total || sourcing2Url) ? Date.now() : null
       });
       editedId = newId;
     }
@@ -7545,6 +7648,9 @@ window.moveSelectedDown = moveSelectedDown;
     sourcingQtyEl.value = '';
     sourcingTotalEl.value = '';
     sourcingUrlEl.value = '';
+    sourcing2QtyEl.value = '';
+    sourcing2TotalEl.value = '';
+    sourcing2UrlEl.value = '';
 
     const formContent = document.getElementById('pc-form-content');
     const formIcon = document.getElementById('pcFormToggleIcon');
@@ -7563,7 +7669,7 @@ window.moveSelectedDown = moveSelectedDown;
   function editPriceItem(id) {
     const item = priceItems.find(i => i.id === id);
     if (!item) return;
-    const { nameEl, companyEl, qtyEl, totalEl, sourcingQtyEl, sourcingTotalEl, sourcingUrlEl, btnEl, cancelEl } = getFormEls();
+    const { nameEl, companyEl, qtyEl, totalEl, sourcingQtyEl, sourcingTotalEl, sourcingUrlEl, sourcing2QtyEl, sourcing2TotalEl, sourcing2UrlEl, btnEl, cancelEl } = getFormEls();
 
     editingPriceId = id;
     nameEl.value = item.name;
@@ -7573,6 +7679,9 @@ window.moveSelectedDown = moveSelectedDown;
     sourcingQtyEl.value = (item.sourcingQty === null || item.sourcingQty === undefined) ? '' : item.sourcingQty;
     sourcingTotalEl.value = (item.sourcingTotal === null || item.sourcingTotal === undefined) ? '' : item.sourcingTotal;
     sourcingUrlEl.value = item.sourcingUrl || '';
+    sourcing2QtyEl.value = (item.sourcing2Qty === null || item.sourcing2Qty === undefined) ? '' : item.sourcing2Qty;
+    sourcing2TotalEl.value = (item.sourcing2Total === null || item.sourcing2Total === undefined) ? '' : item.sourcing2Total;
+    sourcing2UrlEl.value = item.sourcing2Url || '';
     btnEl.textContent = '수정 완료';
     cancelEl.style.display = '';
 
@@ -7591,7 +7700,7 @@ window.moveSelectedDown = moveSelectedDown;
 
   function cancelEditPriceItem() {
     editingPriceId = null;
-    const { nameEl, companyEl, qtyEl, totalEl, sourcingQtyEl, sourcingTotalEl, sourcingUrlEl, btnEl, cancelEl } = getFormEls();
+    const { nameEl, companyEl, qtyEl, totalEl, sourcingQtyEl, sourcingTotalEl, sourcingUrlEl, sourcing2QtyEl, sourcing2TotalEl, sourcing2UrlEl, btnEl, cancelEl } = getFormEls();
     nameEl.value = '';
     companyEl.value = '';
     qtyEl.value = '';
@@ -7599,6 +7708,9 @@ window.moveSelectedDown = moveSelectedDown;
     sourcingQtyEl.value = '';
     sourcingTotalEl.value = '';
     sourcingUrlEl.value = '';
+    sourcing2QtyEl.value = '';
+    sourcing2TotalEl.value = '';
+    sourcing2UrlEl.value = '';
     btnEl.textContent = '+ 품목 추가';
     cancelEl.style.display = 'none';
     renderPriceItems();
