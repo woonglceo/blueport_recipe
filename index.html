@@ -1614,7 +1614,7 @@
 <div class="section-nav hidden" id="sectionNav"></div>
 <div class="container">
   <div class="brand-row">
-    <div class="brand">Bluepot Cafe</div>
+    <div class="brand" style="cursor:pointer;" role="link" tabindex="0" onclick="reloadFromBrand()" onkeydown="if(event.key==='Enter')reloadFromBrand()">Bluepot Cafe</div>
     <div class="top-actions">
       <button class="top-action-btn" id="darkModeBtn" type="button" aria-label="다크모드 전환" onclick="toggleDarkMode()">🌙</button>
       <button class="top-action-btn" id="fullscreenBtn" type="button" aria-label="전체화면 전환" onclick="toggleFullscreen()">⛶</button>
@@ -2951,7 +2951,21 @@ function updatePendingSyncUI(type, isDirty) {
   const bar = document.getElementById('pendingSync-' + type);
   if (bar) bar.classList.toggle('show', isDirty);
 }
+// 상단 "Bluepot Cafe" 클릭 → 새로 접속한 것처럼 페이지 새로고침 (수정/미저장 상태면 먼저 확인)
+window.reloadFromBrand = function () {
+  const isEditingRecipe = typeof editingRecipeId !== 'undefined' && editingRecipeId !== null;
+  const isEditingDateItem = typeof window.isDateManageEditing === 'function' && window.isDateManageEditing();
+  const isEditingPriceItem = typeof window.isPriceCompareEditing === 'function' && window.isPriceCompareEditing();
+  const hasPending = pendingSyncState.opening || pendingSyncState.closing || pendingSyncState.datemanage
+    || pendingSyncState.recipes || pendingSyncState.pricecompare;
+  if (isEditingRecipe || isEditingDateItem || isEditingPriceItem || hasPending) {
+    if (!confirm('수정 중이거나 저장하지 않은 내용이 있어요. 저장하지 않고 새로고침할까요?')) return;
+  }
+  window.__skipUnloadWarning = true;
+  location.reload();
+};
 window.addEventListener('beforeunload', function (e) {
+  if (window.__skipUnloadWarning) return;
   const isEditingRecipe = typeof editingRecipeId !== 'undefined' && editingRecipeId !== null;
   const isEditingDateItem = typeof window.isDateManageEditing === 'function' && window.isDateManageEditing();
   const isEditingPriceItem = typeof window.isPriceCompareEditing === 'function' && window.isPriceCompareEditing();
