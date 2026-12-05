@@ -1568,12 +1568,12 @@
   <button class="tab-scroll-btn tab-scroll-prev" id="tabScrollPrev" type="button" aria-label="탭 왼쪽으로 스크롤" onclick="scrollMainTabBar(-1)">‹</button>
   <div class="tab-bar" id="mainTabBar">
     <button class="tab-item active" id="tab-recipe" onclick="switchTab('recipe')"><span class="tab-icon">🔍</span>레시피 검색</button>
+    <button class="tab-item" id="tab-datemanage" onclick="switchTab('datemanage')"><span class="tab-icon">📅</span>날짜관리</button>
     <button class="tab-item" id="tab-opening" onclick="switchTab('opening')"><span class="tab-icon">☀️</span>오픈 체크리스트</button>
     <button class="tab-item" id="tab-closing" onclick="switchTab('closing')"><span class="tab-icon">🌙</span>마감 체크리스트</button>
-    <button class="tab-item" id="tab-datemanage" onclick="switchTab('datemanage')"><span class="tab-icon">📅</span>날짜관리</button>
     <button class="tab-item" id="tab-inventory" onclick="switchTab('inventory')"><span class="tab-icon">📦</span>재고표</button>
     <button class="tab-item" id="tab-training" onclick="switchTab('training')"><span class="tab-icon">🎓</span>POS 트레이닝</button>
-    <button class="tab-item" id="tab-pricecompare" onclick="switchTab('pricecompare')"><span class="tab-icon">💰</span>가격비교</button>
+    <button class="tab-item" id="tab-pricecompare" style="display:none;" onclick="switchTab('pricecompare')"><span class="tab-icon">💰</span>가격비교</button>
   </div>
   <button class="tab-scroll-btn tab-scroll-next" id="tabScrollNext" type="button" aria-label="탭 오른쪽으로 스크롤" onclick="scrollMainTabBar(1)">›</button>
   </div>
@@ -6031,6 +6031,18 @@ function switchTab(tab) {
   });
 
 }
+
+// 가격비교 탭은 기본 숨김. 주소 뒤에 ?pc=1 을 붙여 한 번 접속하면 이 기기(브라우저)에서만 계속 보임. ?pc=0 이면 다시 숨김.
+(function () {
+  try {
+    const p = new URLSearchParams(location.search).get('pc');
+    if (p === '1') localStorage.setItem('showPriceTab', '1');
+    if (p === '0') localStorage.removeItem('showPriceTab');
+    if (localStorage.getItem('showPriceTab') === '1') {
+      document.getElementById('tab-pricecompare').style.display = '';
+    }
+  } catch (e) {}
+})();
 
 </script>
 <script>
