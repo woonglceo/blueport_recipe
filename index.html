@@ -7452,8 +7452,59 @@ window.moveSelectedDown = moveSelectedDown;
   // 회사명 + 품목이름으로 쿠팡 검색 URL을 자동 생성합니다.
   function coupangSearchUrl(company, name) {
     const q = [company, name].filter(Boolean).join(' ').trim();
-    return 'https://www.coupang.com/np/search?q=' + encodeURIComponent(q);
+    return 'https://www.coupang.com/np/search?component=&q=' + encodeURIComponent(q) + '&channel=user';
   }
+
+  // 모바일(폰/태블릿) 여부 - 모바일은 쿠팡 앱 열기, PC는 쿠팡 웹 검색으로 연결합니다.
+  const IS_MOBILE_DEVICE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+
+  function showPcToast(msg) {
+    let el = document.getElementById('pcToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'pcToast';
+      el.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(30,30,30,.92);color:#fff;font-size:13px;font-weight:600;padding:10px 16px;border-radius:12px;z-index:99999;max-width:86%;text-align:center;pointer-events:none;transition:opacity .2s;';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.style.opacity = '1';
+    clearTimeout(showPcToast._t);
+    showPcToast._t = setTimeout(() => { el.style.opacity = '0'; }, 2800);
+  }
+
+  function copyTextToClipboard(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).then(() => true).catch(() => false);
+      }
+    } catch (e) {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;opacity:0;';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return Promise.resolve(ok);
+    } catch (e) { return Promise.resolve(false); }
+  }
+
+  // 모바일: 검색어(제조사+품목명)를 복사한 뒤 쿠팡 앱을 엽니다. (앱 검색창에 붙여넣기)
+  window.pcOpenCoupangApp = function (el) {
+    const q = el.getAttribute('data-q') || '';
+    const webUrl = el.getAttribute('data-web') || 'https://www.coupang.com';
+    copyTextToClipboard(q).then(ok => {
+      showPcToast(ok ? '검색어를 복사했어요. 쿠팡 앱 검색창에 붙여넣기 하세요' : '쿠팡 앱을 열어요');
+      setTimeout(() => {
+        if (/Android/i.test(navigator.userAgent)) {
+          location.href = 'intent://#Intent;scheme=coupang;package=com.coupang.mobile;S.browser_fallback_url=' + encodeURIComponent(webUrl) + ';end';
+        } else {
+          location.href = 'coupang://';
+        }
+      }, 700);
+    });
+  };
 
   // 회사명 + 품목이름으로 네이버쇼핑 검색 URL을 자동 생성합니다.
   function naverShoppingSearchUrl(company, name) {
@@ -7596,6 +7647,10 @@ window.moveSelectedDown = moveSelectedDown;
           </div>`;
 
       const coupangUrl = coupangSearchUrl(item.company, item.name);
+      const coupangQuery = [item.company, item.name].filter(Boolean).join(' ').trim();
+      const coupangBtn = IS_MOBILE_DEVICE
+        ? `<a class="pc-coupang-btn" href="#" data-q="${escapeHtml(coupangQuery)}" data-web="${escapeHtml(coupangUrl)}" onclick="pcOpenCoupangApp(this); return false;">쿠팡 앱 검색</a>`
+        : `<a class="pc-coupang-btn" href="${coupangUrl}" target="_blank" rel="noopener noreferrer">쿠팡에서 검색</a>`;
 
       return `<div class="dm-card pc-card${activeCls}" id="pc-card-${item.id}">
         <div class="dm-card-main">
@@ -7604,7 +7659,7 @@ window.moveSelectedDown = moveSelectedDown;
         </div>
         <div class="dm-card-footer">
           <div class="dm-dday-wrap">
-            <a class="pc-coupang-btn" href="${coupangUrl}" target="_blank" rel="noopener noreferrer">쿠팡에서 검색</a>
+            ${coupangBtn}
             <a class="pc-naver-btn" href="${naverUrl}" target="_blank" rel="noopener noreferrer">네이버쇼핑 검색</a>
             <a class="pc-danawa-btn" href="${danawaUrl}" target="_blank" rel="noopener noreferrer">다나와 검색</a>
           </div>
