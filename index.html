@@ -7490,21 +7490,15 @@ window.moveSelectedDown = moveSelectedDown;
     } catch (e) { return Promise.resolve(false); }
   }
 
-  // 모바일: 검색어(제조사+품목명)를 복사한 뒤 쿠팡 앱을 엽니다. (앱 검색창에 붙여넣기)
-  window.pcOpenCoupangApp = function (el) {
+  // 모바일: 버튼을 누르면 검색어(제조사+품목명)를 복사합니다. 앱은 링크(href) 자체가 열어줍니다.
+  window.pcCopyCoupangQuery = function (el) {
     const q = el.getAttribute('data-q') || '';
-    const webUrl = el.getAttribute('data-web') || 'https://www.coupang.com';
     copyTextToClipboard(q).then(ok => {
       showPcToast(ok ? '검색어를 복사했어요. 쿠팡 앱 검색창에 붙여넣기 하세요' : '쿠팡 앱을 열어요');
-      setTimeout(() => {
-        if (/Android/i.test(navigator.userAgent)) {
-          location.href = 'intent://#Intent;scheme=coupang;package=com.coupang.mobile;S.browser_fallback_url=' + encodeURIComponent(webUrl) + ';end';
-        } else {
-          location.href = 'coupang://';
-        }
-      }, 700);
     });
   };
+  // 안드로이드: 쿠팡 앱 패키지를 직접 실행하는 링크 (앱이 없으면 플레이스토어로 이동)
+  const COUPANG_ANDROID_INTENT = 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.coupang.mobile;S.browser_fallback_url=' + encodeURIComponent('https://play.google.com/store/apps/details?id=com.coupang.mobile') + ';end';
 
   // 회사명 + 품목이름으로 네이버쇼핑 검색 URL을 자동 생성합니다.
   function naverShoppingSearchUrl(company, name) {
@@ -7648,8 +7642,9 @@ window.moveSelectedDown = moveSelectedDown;
 
       const coupangUrl = coupangSearchUrl(item.company, item.name);
       const coupangQuery = [item.company, item.name].filter(Boolean).join(' ').trim();
+      const coupangAppHref = /Android/i.test(navigator.userAgent) ? COUPANG_ANDROID_INTENT : 'coupang://';
       const coupangBtn = IS_MOBILE_DEVICE
-        ? `<a class="pc-coupang-btn" href="#" data-q="${escapeHtml(coupangQuery)}" data-web="${escapeHtml(coupangUrl)}" onclick="pcOpenCoupangApp(this); return false;">쿠팡 앱 검색</a>`
+        ? `<a class="pc-coupang-btn" href="${escapeHtml(coupangAppHref)}" data-q="${escapeHtml(coupangQuery)}" onclick="pcCopyCoupangQuery(this)">쿠팡 앱 검색</a>`
         : `<a class="pc-coupang-btn" href="${coupangUrl}" target="_blank" rel="noopener noreferrer">쿠팡에서 검색</a>`;
 
       return `<div class="dm-card pc-card${activeCls}" id="pc-card-${item.id}">
