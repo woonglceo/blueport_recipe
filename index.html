@@ -81,6 +81,9 @@
   html.dark-mode .chip { color: #ccc !important; }
   html.dark-mode .chip:hover { background: #3a3a3a !important; color: #eee !important; }
   html.dark-mode .chip.active { background: #e8e8e8 !important; color: #1a1a1a !important; border-color: #e8e8e8 !important; }
+  html.dark-mode .chip.chip-secret { background: #3a331a !important; color: #e0c070 !important; border-color: #5c5030 !important; }
+  html.dark-mode .chip.chip-secret:hover { background: #4a4020 !important; color: #f0d080 !important; }
+  html.dark-mode .chip.chip-secret.active { background: #5c4a20 !important; color: #ffe2b0 !important; border-color: #b45309 !important; }
   html.dark-mode .top-action-btn { color: #ccc !important; }
   html.dark-mode .top-action-btn:hover { background: #3a3a3a !important; color: #eee !important; }
   html.dark-mode .reset-btn:hover,
@@ -193,6 +196,9 @@
   }
   .chip:hover { background: #f0ede8; border-color: #bbb; color: #333; }
   .chip.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+  .chip.chip-secret { background: #fff4e0; color: #b45309; border-color: #f0d9b0; }
+  .chip.chip-secret:hover { background: #ffe9c7; color: #92400e; border-color: #e6c58f; }
+  .chip.chip-secret.active { background: #ffe2b0; color: #92400e; border-color: #b45309; }
   .results { display: flex; flex-direction: column; gap: 12px; }
   .card {
     background: #fff; border: 1px solid #e8e5e0;
@@ -4405,6 +4411,7 @@ function toggleRecipeForm() {
   } else {
     form.classList.add('show');
     document.getElementById('recipeFormToggleBtn').textContent = '− 메뉴 추가 닫기';
+    updateRecipeTrashUI();
     document.getElementById('rf-name').focus();
   }
 }
@@ -4502,6 +4509,7 @@ function editRecipeItem(id) {
   const form = document.getElementById('recipeForm');
   form.classList.add('show');
   document.getElementById('recipeFormToggleBtn').textContent = '− 메뉴 추가 닫기';
+  updateRecipeTrashUI();
   document.getElementById('rf-submit-btn').textContent = '수정 완료';
   document.getElementById('rf-cancel-btn').style.display = '';
   document.getElementById('rf-delete-btn').style.display = '';
@@ -4586,9 +4594,9 @@ window.closeRecipeTrash = closeRecipeTrash;
 // 휴지통 패널 내용을 그립니다. (메뉴명만이 아니라 사이즈별 레시피/비고까지 모두 보여줍니다)
 function renderRecipeTrash() {
   const panel = document.getElementById('recipeTrashPanel');
-  const deletedMenus = menus.filter(m => m.deleted && !isHiddenCat(m)).sort((a, b) => (b.deletedAt || 0) - (a.deletedAt || 0));
+  const deletedMenus = menus.filter(m => m.deleted && !isHiddenCat(m) && (activeFilter === '전체' || m.cat === activeFilter)).sort((a, b) => (b.deletedAt || 0) - (a.deletedAt || 0));
   if (!deletedMenus.length) {
-    panel.innerHTML = '<div class="trash-panel-title">삭제된 메뉴</div><div class="trash-empty-msg">삭제된 메뉴가 없어요.</div>';
+    panel.innerHTML = '<div class="trash-panel-title">삭제된 메뉴</div><div class="trash-empty-msg">' + (activeFilter === '전체' ? '삭제된 메뉴가 없어요.' : '이 카테고리에 삭제된 메뉴가 없어요.') + '</div>';
     return;
   }
   panel.innerHTML = '<div class="trash-panel-title">삭제된 메뉴</div>' + deletedMenus.map(m => {
@@ -4646,7 +4654,8 @@ function updateRecipeTrashUI() {
   if (!btn) return;
   const count = menus.filter(m => m.deleted && !isHiddenCat(m)).length;
   document.getElementById('recipeTrashCount').textContent = count;
-  btn.style.display = count > 0 ? '' : 'none';
+  const formOpen = document.getElementById('recipeForm').classList.contains('show');
+  btn.style.display = (count > 0 && !formOpen) ? '' : 'none';
   const panel = document.getElementById('recipeTrashPanel');
   if (count === 0) {
     closeRecipeTrash();
@@ -4663,6 +4672,7 @@ function cancelEditRecipeItem() {
   document.getElementById('rf-submit-btn').textContent = '+ 메뉴 추가';
   document.getElementById('rf-cancel-btn').style.display = 'none';
   document.getElementById('rf-delete-btn').style.display = 'none';
+  updateRecipeTrashUI();
 }
 window.cancelEditRecipeItem = cancelEditRecipeItem;
 window.toggleRecipeForm = toggleRecipeForm;
@@ -6127,7 +6137,7 @@ function switchTab(tab) {
       const chips = document.querySelector('#view-recipe .chips');
       if (chips) {
         const b = document.createElement('button');
-        b.className = 'chip';
+        b.className = 'chip chip-secret';
         b.textContent = '르뱅쿠키';
         b.setAttribute('onclick', "setFilter('르뱅쿠키')");
         chips.appendChild(b);
