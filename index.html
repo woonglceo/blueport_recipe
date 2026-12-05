@@ -851,11 +851,24 @@
     text-decoration: none; white-space: nowrap; transition: all 0.15s;
   }
   .pc-danawa-btn:hover { background: #dce9ff; }
+  #pcFormToggleBtn:focus { outline: none; }
   .pc-qty-row { display: flex; gap: 6px; }
   .pc-qty-row .dm-input { min-width: 0; }
   .pc-qty-row select.pc-unit { flex: 0 0 74px; width: 74px; padding-left: 8px; padding-right: 4px; }
   .pc-updated { font-size: 10.5px; color: #888; margin-top: 2px; }
   .pc-note { width: 100%; font-size: 11px; color: #c0392b; }
+  /* 가격 박스들을 한 줄 그리드로 정렬 (판정/경고 문구는 아래 줄 전체 폭) */
+  .pc-compare-grid { display: grid; gap: 8px; margin-top: 8px; }
+  .pc-compare-grid .pc-price-box { min-width: 0; }
+  .pc-compare-grid .pc-wide { grid-column: 1 / -1; }
+  .pc-compare-grid .pc-price-val { word-break: keep-all; }
+  .pc-src-link {
+    display: block; margin-top: 6px; text-align: center; font-size: 11px; font-weight: 700;
+    padding: 5px 6px; border-radius: 8px; text-decoration: none; line-height: 1.3;
+    background: #fff8ec; color: #9a6200; border: 1px solid #f3dcae; transition: all 0.15s;
+  }
+  .pc-src-link:hover { background: #ffefd0; }
+  html.dark-mode .pc-src-link { background: #3a3326 !important; color: #f0c674 !important; border-color: #5a4a2c !important; }
   .pc-updated.none { color: #bbb; }
   /* 품목 추가 폼 - 물류배송 / 사입 정보 구역 구분 */
   .pc-section { display: flex; flex-direction: column; gap: 10px; border-radius: 12px; padding: 12px; }
@@ -7471,12 +7484,21 @@ window.moveSelectedDown = moveSelectedDown;
     return (Number(n) || 0).toLocaleString('ko-KR', { maximumFractionDigits: 3 });
   }
 
+  // 수정 시각을 두 줄(날짜 / 시간)로 표시하기 위한 HTML
+  function formatDateTimeLines(ts) {
+    const d = new Date(ts);
+    if (isNaN(d.getTime())) return '';
+    const p = n => String(n).padStart(2, '0');
+    return '<span style="display:block">' + d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()) +
+           '</span><span style="display:block">' + p(d.getHours()) + ':' + p(d.getMinutes()) + ' 수정</span>';
+  }
+
   // 사입정보 수정 시각 표시용 (예: 2026.12.05 14:30)
   function formatDateTime(ts) {
     const d = new Date(ts);
     if (isNaN(d.getTime())) return '';
     const p = n => String(n).padStart(2, '0');
-    return d.getFullYear() + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    return String(d.getFullYear()).slice(2) + '.' + p(d.getMonth() + 1) + '.' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
   }
 
   function renderPriceItems() {
@@ -7501,7 +7523,7 @@ window.moveSelectedDown = moveSelectedDown;
       const danawaUrl = danawaSearchUrl(item.company, item.name);
 
       const logiUpdated = item.logisticsUpdatedAt
-        ? `<div class="pc-updated">🕒 수정: ${formatDateTime(item.logisticsUpdatedAt)}</div>`
+        ? `<div class="pc-updated">🕒 <span style="display:inline-block;vertical-align:top">${formatDateTimeLines(item.logisticsUpdatedAt)}</span></div>`
         : `<div class="pc-updated none">🕒 수정일 기록 없음</div>`;
 
       // 사입 정보 1, 2 - 각각 가격/단위/URL/수정 시각을 따로 관리합니다.
@@ -7526,8 +7548,10 @@ window.moveSelectedDown = moveSelectedDown;
       const srcBox = x => {
         const label = '🛒 사입가' + (multi ? ' ' + x.n : '');
         const updated = !x.hasInfo ? '' : (x.at
-          ? `<div class="pc-updated">🕒 수정: ${formatDateTime(x.at)}</div>`
+          ? `<div class="pc-updated">🕒 <span style="display:inline-block;vertical-align:top">${formatDateTimeLines(x.at)}</span></div>`
           : `<div class="pc-updated none">🕒 수정일 기록 없음</div>`);
+        const linkBtn = x.url
+          ? `<a class="pc-src-link" href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer">🔗 사입처${multi ? ' ' + x.n : ''} 링크 열기</a>` : '';
         if (x.hasPrice) {
           const conv = (x.comparable && x.unit !== lu)
             ? `<span class="pc-price-sub">≈ ${formatPrice(x.priceInLogiUnit)}원/${lu}</span>` : '';
@@ -7537,9 +7561,10 @@ window.moveSelectedDown = moveSelectedDown;
               <span class="pc-price-sub">${formatQty(x.qty)}${x.unit} · 총 ${formatWon(x.total)}원</span>
               ${conv}
               ${updated}
+              ${linkBtn}
             </div>`;
         }
-        return `<div class="pc-price-box pc-price-empty"><span class="pc-price-label">${label}</span><span class="pc-price-val">가격 미입력</span>${updated}</div>`;
+        return `<div class="pc-price-box pc-price-empty"><span class="pc-price-label">${label}</span><span class="pc-price-val">가격 미입력</span>${updated}${linkBtn}</div>`;
       };
 
       const comparableSrcs = srcs.filter(x => x.comparable);
@@ -7552,13 +7577,13 @@ window.moveSelectedDown = moveSelectedDown;
         if (diff < 1e-9) { verdict = '가격 동일'; verdictClass = 'ok'; }
         else if (unitPrice < best.priceInLogiUnit) { verdict = `물류가 ${lu}당 ${formatPrice(diff)}원 저렴`; verdictClass = 'ok'; }
         else { verdict = `사입이 ${lu}당 ${formatPrice(diff)}원 저렴`; verdictClass = 'soon'; }
-        verdictHtml = `<div class="dm-dday ${verdictClass}">${verdict}${suffix}</div>`;
+        verdictHtml = `<div class="pc-wide"><div class="dm-dday ${verdictClass}">${verdict}${suffix}</div></div>`;
       }
       const mismatchHtml = srcs.filter(x => x.hasPrice && !x.comparable)
-        .map(x => `<div class="pc-note">⚠️ 사입${x.n}은 단위(${x.unit})가 물류(${lu})와 종류가 달라 비교에서 제외했어요</div>`).join('');
+        .map(x => `<div class="pc-note pc-wide">⚠️ 사입${x.n}은 단위(${x.unit})가 물류(${lu})와 종류가 달라 비교에서 제외했어요</div>`).join('');
 
       const compareHtml = `
-          <div class="pc-compare-row">
+          <div class="pc-compare-grid" style="grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));">
             <div class="pc-price-box">
               <span class="pc-price-label">📦 물류배송</span>
               <span class="pc-price-val">${formatPrice(unitPrice)}원/${lu}</span>
@@ -7570,11 +7595,7 @@ window.moveSelectedDown = moveSelectedDown;
             ${mismatchHtml}
           </div>`;
 
-      // 사입처 링크: URL이 있으면 각각 버튼으로, 하나도 없으면 쿠팡 검색 버튼
-      const urlSrcs = srcs.filter(x => x.url);
-      const linkBtns = urlSrcs.length
-        ? urlSrcs.map(x => `<a class="pc-coupang-btn" href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer">사입처${urlSrcs.length > 1 || x.n === 2 ? ' ' + x.n : ''} 링크 열기</a>`).join('')
-        : `<a class="pc-coupang-btn" href="${coupangSearchUrl(item.company, item.name)}" target="_blank" rel="noopener noreferrer">쿠팡에서 검색</a>`;
+      const coupangUrl = coupangSearchUrl(item.company, item.name);
 
       return `<div class="dm-card pc-card${activeCls}" id="pc-card-${item.id}">
         <div class="dm-card-main">
@@ -7583,7 +7604,7 @@ window.moveSelectedDown = moveSelectedDown;
         </div>
         <div class="dm-card-footer">
           <div class="dm-dday-wrap">
-            ${linkBtns}
+            <a class="pc-coupang-btn" href="${coupangUrl}" target="_blank" rel="noopener noreferrer">쿠팡에서 검색</a>
             <a class="pc-naver-btn" href="${naverUrl}" target="_blank" rel="noopener noreferrer">네이버쇼핑 검색</a>
             <a class="pc-danawa-btn" href="${danawaUrl}" target="_blank" rel="noopener noreferrer">다나와 검색</a>
           </div>
@@ -7756,7 +7777,15 @@ window.moveSelectedDown = moveSelectedDown;
     }
 
     renderPriceItems();
-    nameEl.focus();
+    // 모바일에서는 입력칸에 포커스하면 키보드가 뜨므로, 바로 위의 '품목 추가' 헤더로 포커스를 줍니다.
+    // (헤더가 안 보이는 PC 화면에서는 기존처럼 품목명 입력칸에 포커스)
+    const toggleHdr = document.getElementById('pcFormToggleBtn');
+    if (toggleHdr && toggleHdr.offsetParent !== null) {
+      toggleHdr.setAttribute('tabindex', '-1');
+      toggleHdr.focus({ preventScroll: true });
+    } else {
+      nameEl.focus();
+    }
     document.getElementById('view-pricecompare').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   window.editPriceItem = editPriceItem;
