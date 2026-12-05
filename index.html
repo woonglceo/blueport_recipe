@@ -4090,6 +4090,15 @@ function handleEnter(e) {
 
 // 카테고리 필터(전체/커피/논커피 등)를 설정하고 결과를 다시 렌더링합니다.
 function setFilter(f) {
+  // 메뉴 추가/수정 폼이 열려 있는 상태에서 카테고리를 바꾸면 폼을 자동으로 닫습니다.
+  // 입력 중인 내용이 있으면 먼저 확인을 받고, 취소하면 카테고리를 바꾸지 않습니다.
+  const rform = document.getElementById('recipeForm');
+  if (rform && rform.classList.contains('show')) {
+    const hasInput = ['rf-name', 'rf-note', 'rf-storage', 'rf-recipe', 'rf-R-hot', 'rf-R-ice', 'rf-L-hot', 'rf-L-ice', 'rf-D-hot', 'rf-D-ice']
+      .some(id => { const el = document.getElementById(id); return el && el.value.trim() !== ''; });
+    if (hasInput && !confirm('입력 중인 내용이 사라져요.\n카테고리를 바꾸시겠습니까?')) return;
+    cancelEditRecipeItem();
+  }
   activeFilter = f;
   document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.textContent === f));
   render();
@@ -4411,6 +4420,12 @@ function toggleRecipeForm() {
   } else {
     form.classList.add('show');
     document.getElementById('recipeFormToggleBtn').textContent = '− 메뉴 추가 닫기';
+    // 현재 선택된 카테고리 칩이 있으면 추가 폼의 카테고리로 자동 선택 ('전체'면 기본값 유지)
+    const catSel = document.getElementById('rf-cat');
+    if (activeFilter !== '전체' && Array.from(catSel.options).some(o => o.value === activeFilter)) {
+      catSel.value = activeFilter;
+      onRecipeCatChange();
+    }
     updateRecipeTrashUI();
     document.getElementById('rf-name').focus();
   }
