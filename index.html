@@ -10,6 +10,11 @@
   body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f4f0; color: #1a1a1a; min-height: 100vh; overflow-x: clip; }
   .container { max-width: 760px; margin: 0 auto; padding: 2rem 1.25rem; }
   .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .brand-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .admin-badge {
+    font-size: 11px; font-weight: 700; color: #92400e; background: #ffe2b0;
+    border-radius: 10px; padding: 2px 8px; white-space: nowrap; letter-spacing: 0;
+  }
   .brand { font-size: 13px; font-weight: 700; color: #6b6b6b; letter-spacing: 0.08em; text-transform: uppercase; }
   .top-actions { display: flex; gap: 6px; }
   .top-action-btn {
@@ -148,6 +153,8 @@
   html.dark-mode .dm-card-refresh:hover { background: #2f5c46 !important; color: #8fdcb3 !important; border-color: #3a7a5a !important; }
   html.dark-mode .trash-restore-btn { background: #2c3358 !important; color: #a5b4fc !important; border-color: #3a4270 !important; }
   html.dark-mode .trash-restore-btn:hover { background: #363f70 !important; }
+  html.dark-mode .trash-perm-delete-btn { background: #3a2230 !important; color: #fca5a5 !important; border-color: #5a2f3f !important; }
+  html.dark-mode .trash-perm-delete-btn:hover { background: #4a2a3b !important; }
   /* 다크 배경에서 안 보이던 버튼 텍스트 밝게 */
   html.dark-mode .reset-btn,
   html.dark-mode .recipe-add-toggle-btn,
@@ -242,6 +249,9 @@
   .trash-item-name { color: #555; }
   .trash-restore-btn { flex-shrink: 0; background: #eef2ff; color: #4f46e5; border: 1px solid #dde3ff; border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
   .trash-restore-btn:hover { background: #e0e7ff; }
+  /* 관리자모드 전용: 영구삭제 버튼 */
+  .trash-perm-delete-btn { flex-shrink: 0; margin-left: 6px; background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .trash-perm-delete-btn:hover { background: #fee2e2; }
   .trash-empty-msg { color: #aaa; font-size: 12px; padding: 4px 2px; }
   .trash-recipe-card { background: #fff; border: 1px solid #eee; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
   .trash-recipe-card:last-child { margin-bottom: 0; }
@@ -760,24 +770,21 @@
   .dm-input-period { width: 80px; flex: 0 0 80px; }
   .dm-select { flex: 1; min-width: 70px; }
   .dm-form-actions { display: flex; gap: 8px; align-items: center; }
-  /* 가격비교 탭 - 모바일에서 "항목 추가" 폼 접기/펼치기 */
-  .pc-form-toggle-header { display: none; }
-  #pc-form-content { display: flex; flex-direction: column; gap: 10px; }
-  @media (max-width: 560px) {
-    .pc-form-toggle-header {
-      display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none;
-      background: #f5f0e8; border: 1px solid #e8e5e0; border-radius: 10px;
-      padding: 10px 12px; font-size: 14px; font-weight: 700; color: #1a1a1a;
-    }
-    .pc-form-toggle-header:active { background: #ede7db; }
-    .pc-form-toggle-icon {
-      font-size: 11px; color: #666; font-weight: 700; white-space: nowrap;
-      background: #fff; border: 1px solid #ddd; border-radius: 12px;
-      padding: 3px 9px; margin-left: 8px;
-    }
-    #pc-form-content { overflow: hidden; transition: max-height 0.25s ease, opacity 0.2s ease, margin 0.25s ease; }
-    #pc-form-content.pc-collapsed { max-height: 0 !important; opacity: 0; margin: 0; gap: 0; }
+  /* 가격비교·날짜관리 탭 - "항목 추가" 폼 접기/펼치기 (PC/모바일 공통, 기본값: 접힘) */
+  .pc-form-toggle-header {
+    display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none;
+    background: #f5f0e8; border: 1px solid #e8e5e0; border-radius: 10px;
+    padding: 10px 12px; font-size: 14px; font-weight: 700; color: #1a1a1a;
   }
+  .pc-form-toggle-header:active { background: #ede7db; }
+  .pc-form-toggle-icon {
+    font-size: 11px; color: #666; font-weight: 700; white-space: nowrap;
+    background: #fff; border: 1px solid #ddd; border-radius: 12px;
+    padding: 3px 9px; margin-left: 8px;
+  }
+  #pc-form-content, #dm-form-content { display: flex; flex-direction: column; gap: 10px; overflow: hidden; transition: max-height 0.25s ease, opacity 0.2s ease, margin 0.25s ease; }
+  /* 접힌 상태: 폼 사이 간격(gap 10px)만큼 위로 당겨서 헤더 아래 빈 공간이 남지 않게 함 */
+  #pc-form-content.pc-collapsed, #dm-form-content.pc-collapsed { max-height: 0 !important; opacity: 0; margin: -10px 0 0; gap: 0; }
   .dm-add-btn {
     align-self: flex-start; padding: 9px 16px; font-size: 13px; font-weight: 700;
     border: none; border-radius: 10px; background: #1a1a1a; color: #fff;
@@ -1614,7 +1621,10 @@
 <div class="section-nav hidden" id="sectionNav"></div>
 <div class="container">
   <div class="brand-row">
-    <div class="brand" style="cursor:pointer;" role="link" tabindex="0" onclick="reloadFromBrand()" onkeydown="if(event.key==='Enter')reloadFromBrand()">Bluepot Cafe</div>
+    <div class="brand-left">
+      <div class="brand" style="cursor:pointer;" role="link" tabindex="0" onclick="reloadFromBrand()" onkeydown="if(event.key==='Enter')reloadFromBrand()">Bluepot Cafe</div>
+      <span class="admin-badge" id="adminBadge" style="display:none;">🔧 관리자모드</span>
+    </div>
     <div class="top-actions">
       <button class="top-action-btn" id="darkModeBtn" type="button" aria-label="다크모드 전환" onclick="toggleDarkMode()">🌙</button>
       <button class="top-action-btn" id="fullscreenBtn" type="button" aria-label="전체화면 전환" onclick="toggleFullscreen()">⛶</button>
@@ -1625,10 +1635,10 @@
   <div class="tab-bar" id="mainTabBar">
     <button class="tab-item active" id="tab-recipe" onclick="switchTab('recipe')"><span class="tab-icon">🔍</span>레시피 검색</button>
     <button class="tab-item tab-secret" id="tab-datemanage" style="display:none;" onclick="switchTab('datemanage')"><span class="tab-icon">📅</span>날짜관리</button>
+    <button class="tab-item" id="tab-training" onclick="switchTab('training')"><span class="tab-icon">🎓</span>POS 트레이닝</button>
     <button class="tab-item" id="tab-opening" onclick="switchTab('opening')"><span class="tab-icon">☀️</span>오픈 체크리스트</button>
     <button class="tab-item" id="tab-closing" onclick="switchTab('closing')"><span class="tab-icon">🌙</span>마감 체크리스트</button>
     <button class="tab-item" id="tab-inventory" onclick="switchTab('inventory')"><span class="tab-icon">📦</span>재고표</button>
-    <button class="tab-item" id="tab-training" onclick="switchTab('training')"><span class="tab-icon">🎓</span>POS 트레이닝</button>
     <button class="tab-item tab-secret" id="tab-pricecompare" style="display:none;" onclick="switchTab('pricecompare')"><span class="tab-icon">💰</span>가격비교</button>
   </div>
   <button class="tab-scroll-btn tab-scroll-next" id="tabScrollNext" type="button" aria-label="탭 오른쪽으로 스크롤" onclick="scrollMainTabBar(1)">›</button>
@@ -1645,7 +1655,7 @@
         <div class="receipt-container">
             <div>
                 <h3 class="panel-toggle-header" id="trainingPanelToggleBtn" onclick="toggleTrainingPanel()">
-                    <span>⚙️ 트레이닝 옵션 설정</span>
+                    <span>⚙️ 주문서 랜덤생성</span>
                     <span class="panel-toggle-icon" id="trainingPanelToggleIcon">▲ 접기</span>
                 </h3>
                 <div id="trainingPanelContent">
@@ -2797,6 +2807,11 @@
     </div>
 
     <div class="dm-form">
+      <div class="pc-form-toggle-header" id="dmFormToggleBtn" onclick="toggleDateForm()">
+        <span>➕ 항목 추가</span>
+        <span class="pc-form-toggle-icon" id="dmFormToggleIcon">▼ 펼치기</span>
+      </div>
+      <div id="dm-form-content" class="pc-collapsed">
       <div class="dm-form-row">
         <input type="text" id="dm-input-name" class="dm-input" placeholder="예: 정수기 필터">
       </div>
@@ -2820,6 +2835,7 @@
       <div class="dm-form-actions">
         <button class="dm-add-btn" id="dm-submit-btn" onclick="addDateItem()">+ 항목 추가</button>
         <button class="dm-cancel-btn" id="dm-cancel-btn" onclick="cancelEditDateItem()" style="display:none;">취소</button>
+      </div>
       </div>
     </div>
 
@@ -2993,6 +3009,8 @@ const showLevainCat = (function () {
     return localStorage.getItem('showPriceTab') === '1';
   } catch (e) { return false; }
 })();
+// 관리자모드: ?pc=1 로 접속한 기기 (상단 "관리자모드" 배지와 같은 기준)
+const isAdminMode = showLevainCat;
 function isHiddenCat(m) { return m.cat === '르뱅쿠키' && !showLevainCat; }
 // 베이스처럼 사이즈/온도 없이 레시피 한 덩어리로 보여주는 카테고리
 function isSimpleCat(cat) { return cat === '베이스' || cat === '르뱅쿠키'; }
@@ -3533,6 +3551,18 @@ function restoreRecipeItem(id) {
 }
 window.restoreRecipeItem = restoreRecipeItem;
 
+// [관리자모드 전용] 휴지통의 메뉴를 완전히 삭제합니다. 되돌릴 수 없어서 확인창으로 최종 확정을 받습니다.
+function permanentDeleteRecipeItem(id) {
+  if (!isAdminMode) return;
+  const m = menus.find(x => x.id === id);
+  if (!m || !m.deleted) return;
+  if (!confirm(`"${m.name}" 메뉴를 영구삭제할까요?\n\n영구삭제하면 휴지통에서도 사라지고 다시 복구할 수 없어요.`)) return;
+  menus = menus.filter(x => x.id !== id);
+  syncRecipesToCloud();
+  render();
+}
+window.permanentDeleteRecipeItem = permanentDeleteRecipeItem;
+
 // 삭제된 메뉴 목록(휴지통) 패널을 펼치거나 접습니다.
 function toggleRecipeTrash() {
   const panel = document.getElementById('recipeTrashPanel');
@@ -3578,7 +3608,8 @@ function renderRecipeTrash() {
   }
   panel.innerHTML = '<div class="trash-panel-title">삭제된 메뉴</div>' + deletedMenus.map(m => {
     const ck = catKey(m.cat);
-    const restoreBtn = `<button type="button" class="trash-restore-btn" onclick="restoreRecipeItem('${m.id}')">복구</button>`;
+    const restoreBtn = `<button type="button" class="trash-restore-btn" onclick="restoreRecipeItem('${m.id}')">복구</button>`
+      + (isAdminMode ? `<button type="button" class="trash-perm-delete-btn" onclick="permanentDeleteRecipeItem('${m.id}')">영구삭제</button>` : '');
     const noteHtml = m.note ? `<div class="note-bar"><span class="note-label">📌 비고</span>${escapeHtml(m.note)}</div>` : '';
 
     if (isSimpleCat(m.cat)) {
@@ -4301,6 +4332,18 @@ function restoreOpeningItem(trashIdx) {
 }
 window.restoreOpeningItem = restoreOpeningItem;
 
+// [관리자모드 전용] 휴지통의 오픈 체크리스트 항목을 완전히 삭제합니다. (확인창으로 최종 확정)
+function permanentDeleteOpeningItem(trashIdx) {
+  if (!isAdminMode) return;
+  const entry = checklistTrash.opening[trashIdx];
+  if (!entry) return;
+  if (!confirm(`"${entry.text}" 항목을 영구삭제할까요?\n\n영구삭제하면 휴지통에서도 사라지고 다시 복구할 수 없어요.`)) return;
+  checklistTrash.opening.splice(trashIdx, 1);
+  syncOpeningStructure();
+  updateChecklistTrashUI('opening');
+}
+window.permanentDeleteOpeningItem = permanentDeleteOpeningItem;
+
 // 오픈 체크리스트 휴지통 패널을 펼치거나 접습니다.
 function toggleOpeningTrash() {
   const panel = document.getElementById('openingTrashPanel');
@@ -4508,6 +4551,18 @@ function restoreClosingItem(trashIdx) {
 }
 window.restoreClosingItem = restoreClosingItem;
 
+// [관리자모드 전용] 휴지통의 마감 체크리스트 항목을 완전히 삭제합니다. (확인창으로 최종 확정)
+function permanentDeleteClosingItem(trashIdx) {
+  if (!isAdminMode) return;
+  const entry = checklistTrash.closing[trashIdx];
+  if (!entry) return;
+  if (!confirm(`"${entry.text}" 항목을 영구삭제할까요?\n\n영구삭제하면 휴지통에서도 사라지고 다시 복구할 수 없어요.`)) return;
+  checklistTrash.closing.splice(trashIdx, 1);
+  syncClosingStructure();
+  updateChecklistTrashUI('closing');
+}
+window.permanentDeleteClosingItem = permanentDeleteClosingItem;
+
 // 마감 체크리스트 휴지통 패널을 펼치거나 접습니다.
 function toggleClosingTrash() {
   const panel = document.getElementById('closingTrashPanel');
@@ -4531,10 +4586,12 @@ function renderChecklistTrash(type) {
     return;
   }
   const restoreFn = type === 'opening' ? 'restoreOpeningItem' : 'restoreClosingItem';
+  const permDeleteFn = type === 'opening' ? 'permanentDeleteOpeningItem' : 'permanentDeleteClosingItem';
   panel.innerHTML = '<div class="trash-panel-title">삭제된 항목</div>' + entries.map((entry, idx) => `
     <div class="trash-item">
       <span class="trash-item-name">[${dayLabelMap[entry.day] || entry.day}] ${entry.sectionTitle} · ${entry.text}</span>
       <button type="button" class="trash-restore-btn" onclick="${restoreFn}(${idx})">복구</button>
+      ${isAdminMode ? `<button type="button" class="trash-perm-delete-btn" onclick="${permDeleteFn}(${idx})">영구삭제</button>` : ''}
     </div>`).join('');
 }
 
@@ -5109,6 +5166,8 @@ function switchTab(tab) {
     if (p === '0') localStorage.removeItem('showPriceTab');
     if (localStorage.getItem('showPriceTab') === '1') {
       HIDDEN_TAB_IDS.forEach(id => { document.getElementById(id).style.display = ''; });
+      const badge = document.getElementById('adminBadge');
+      if (badge) badge.style.display = '';
     }
     if (showLevainCat) {
       const chips = document.querySelector('#view-recipe .chips');
@@ -6171,6 +6230,20 @@ window.moveSelectedDown = moveSelectedDown;
     return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  // 날짜관리 "항목 추가" 폼 접기/펼치기 (기본값: 접힘)
+  function setDateFormCollapsed(collapsed) {
+    const content = document.getElementById('dm-form-content');
+    const icon = document.getElementById('dmFormToggleIcon');
+    if (!content) return;
+    content.classList.toggle('pc-collapsed', collapsed);
+    if (icon) icon.textContent = collapsed ? '▼ 펼치기' : '▲ 접기';
+  }
+  window.toggleDateForm = function () {
+    const content = document.getElementById('dm-form-content');
+    if (!content) return;
+    setDateFormCollapsed(!content.classList.contains('pc-collapsed'));
+  };
+
   function getFormEls() {
     return {
       nameEl: document.getElementById('dm-input-name'),
@@ -6219,7 +6292,7 @@ window.moveSelectedDown = moveSelectedDown;
     nameEl.value = '';
     periodEl.value = '';
     dateEl.value = new Date().toISOString().slice(0, 10);
-    nameEl.focus();
+    setDateFormCollapsed(true);
   }
 
   function editDateItem(id) {
@@ -6235,6 +6308,7 @@ window.moveSelectedDown = moveSelectedDown;
     btnEl.textContent = '수정 완료';
     cancelEl.style.display = '';
 
+    setDateFormCollapsed(false);
     renderDateItems();
     nameEl.focus();
     document.getElementById('view-datemanage').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -6248,6 +6322,7 @@ window.moveSelectedDown = moveSelectedDown;
     dateEl.value = new Date().toISOString().slice(0, 10);
     btnEl.textContent = '+ 항목 추가';
     cancelEl.style.display = 'none';
+    setDateFormCollapsed(true);
     renderDateItems();
   }
   window.cancelEditDateItem = cancelEditDateItem;
@@ -6279,6 +6354,20 @@ window.moveSelectedDown = moveSelectedDown;
     updateDateTrashUI();
   }
   window.restoreDateItem = restoreDateItem;
+
+  // [관리자모드 전용] 휴지통의 날짜관리 항목을 완전히 삭제합니다. (확인창으로 최종 확정)
+  function permanentDeleteDateItem(id) {
+    if (!isAdminMode) return;
+    const target = dateItems.find(i => i.id === id);
+    if (!target || !target.deleted) return;
+    if (!confirm(`"${target.name}" 항목을 영구삭제할까요?\n\n영구삭제하면 휴지통에서도 사라지고 다시 복구할 수 없어요.`)) return;
+    dateItems = dateItems.filter(i => i.id !== id);
+    saveDateItemsLocal();
+    syncDateItemsToCloud();
+    renderDateItems();
+    updateDateTrashUI();
+  }
+  window.permanentDeleteDateItem = permanentDeleteDateItem;
 
   // 날짜관리 휴지통 패널을 펼치거나 접습니다.
   function toggleDateTrash() {
@@ -6326,6 +6415,7 @@ window.moveSelectedDown = moveSelectedDown;
       <div class="trash-item">
         <span class="trash-item-name">${escapeHtml(item.name)}</span>
         <button type="button" class="trash-restore-btn" onclick="restoreDateItem('${item.id}')">복구</button>
+        ${isAdminMode ? `<button type="button" class="trash-perm-delete-btn" onclick="permanentDeleteDateItem('${item.id}')">영구삭제</button>` : ''}
       </div>`).join('');
   }
 
@@ -6916,6 +7006,20 @@ window.moveSelectedDown = moveSelectedDown;
   }
   window.restorePriceItem = restorePriceItem;
 
+  // [관리자모드 전용] 휴지통의 품목을 완전히 삭제합니다. (확인창으로 최종 확정)
+  function permanentDeletePriceItem(id) {
+    if (!isAdminMode) return;
+    const target = priceItems.find(i => i.id === id);
+    if (!target || !target.deleted) return;
+    if (!confirm(`"${target.name}" 품목을 영구삭제할까요?\n\n영구삭제하면 휴지통에서도 사라지고 다시 복구할 수 없어요.`)) return;
+    priceItems = priceItems.filter(i => i.id !== id);
+    savePriceItemsLocal();
+    syncPriceItemsToCloud();
+    renderPriceItems();
+    updatePriceTrashUI();
+  }
+  window.permanentDeletePriceItem = permanentDeletePriceItem;
+
   // 가격비교 휴지통 패널을 펼치거나 접습니다.
   function togglePriceTrash() {
     const panel = document.getElementById('pcTrashPanel');
@@ -6962,6 +7066,7 @@ window.moveSelectedDown = moveSelectedDown;
       <div class="trash-item">
         <span class="trash-item-name">${escapeHtml(item.name)}</span>
         <button type="button" class="trash-restore-btn" onclick="restorePriceItem('${item.id}')">복구</button>
+        ${isAdminMode ? `<button type="button" class="trash-perm-delete-btn" onclick="permanentDeletePriceItem('${item.id}')">영구삭제</button>` : ''}
       </div>`).join('');
   }
 
