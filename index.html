@@ -2871,6 +2871,10 @@
           <label class="dm-field-label">제조사명</label>
           <input type="text" id="pc-input-company" class="dm-input" placeholder="예: OO식품">
         </div>
+        <div class="dm-field">
+          <label class="dm-field-label">1회 사용량 · 단위 <small>(선택)</small></label>
+          <div class="pc-qty-row"><input type="number" id="pc-input-useqty" class="dm-input" placeholder="10" min="0" step="any"><select id="pc-input-useunit" class="dm-input pc-unit"><option value="g">g</option><option value="kg">kg</option><option value="ml">ml</option><option value="L">L</option><option value="개">개</option></select></div>
+        </div>
       </div>
       <div class="pc-section pc-section-logi">
       <div class="pc-section-title">📦 물류배송 정보 <small>(수정하면 날짜/시간이 기록돼요)</small></div>
@@ -6679,7 +6683,14 @@ window.moveSelectedDown = moveSelectedDown;
     listEl.innerHTML = visible.map(item => {
       const lu = item.unit || '개';
       const li = unitInfo(lu);
-      const unitPrice = item.qty > 0 ? item.total / item.qty : 0; // 물류 단가 (입력한 단위 기준)
+      // 1회 사용량이 있으면(단위 종류가 물류와 같을 때) 그 양 기준 가격으로 보여줍니다. (예: 2kg 중 10g 쓰면 10g 가격)
+      const useQty = Number(item.useQty) || 0;
+      const uu = item.useUnit || 'g';
+      const ui = unitInfo(uu);
+      const useOn = useQty > 0 && ui.dim === li.dim;
+      const k = useOn ? useQty * ui.f : li.f; // 표시 기준 양 (g/ml/개 단위로 환산)
+      const dl = useOn ? formatQty(useQty) + uu : lu; // 표시 기준 라벨
+      const unitPrice = item.qty > 0 ? (useOn ? item.total / (item.qty * li.f) * k : item.total / item.qty) : 0; // 물류 단가
       const activeCls = item.id === editingPriceId ? ' dm-card-editing' : '';
       const naverUrl = naverShoppingSearchUrl(item.company, item.name);
       const danawaUrl = danawaSearchUrl(item.company, item.name);
@@ -6700,7 +6711,7 @@ window.moveSelectedDown = moveSelectedDown;
           hasPrice,
           price: hasPrice ? x.total / x.qty : null,
           comparable,
-          priceInLogiUnit: comparable ? (x.total / (x.qty * si.f)) * li.f : null, // 물류 단위로 환산한 단가
+          priceInLogiUnit: comparable ? (useOn ? (x.total / (x.qty * si.f)) * k : (x.total / (x.qty * si.f)) * li.f) : null, // 표시 기준으로 환산한 단가
           hasInfo: hasPrice || !!x.url
         });
       });
@@ -6714,6 +6725,15 @@ window.moveSelectedDown = moveSelectedDown;
           : `<div class="pc-updated none">🕒 수정일 기록 없음</div>`);
         const linkBtn = x.url
           ? `<a class="pc-src-link" href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer">🔗 사입처${multi ? ' ' + x.n : ''} 링크 열기</a>` : '';
+        if (x.hasPrice && useOn && x.comparable) {
+          return `<div class="pc-price-box">
+              <span class="pc-price-label">${label}</span>
+              <span class="pc-price-val">${formatPrice(x.priceInLogiUnit)}원/${dl}</span>
+              <span class="pc-price-sub">${formatQty(x.qty)}${x.unit} · 총 ${formatWon(x.total)}원</span>
+              ${updated}
+              ${linkBtn}
+            </div>`;
+        }
         if (x.hasPrice) {
           const conv = (x.comparable && x.unit !== lu)
             ? `<span class="pc-price-sub">≈ ${formatPrice(x.priceInLogiUnit)}원/${lu}</span>` : '';
@@ -6737,18 +6757,19 @@ window.moveSelectedDown = moveSelectedDown;
         const suffix = comparableSrcs.length > 1 ? ` (최저 사입${best.n} 기준)` : '';
         let verdict, verdictClass;
         if (diff < 1e-9) { verdict = '가격 동일'; verdictClass = 'ok'; }
-        else if (unitPrice < best.priceInLogiUnit) { verdict = `물류가 ${lu}당 ${formatPrice(diff)}원 저렴`; verdictClass = 'ok'; }
-        else { verdict = `사입이 ${lu}당 ${formatPrice(diff)}원 저렴`; verdictClass = 'soon'; }
+        else if (unitPrice < best.priceInLogiUnit) { verdict = `물류가 ${dl}당 ${formatPrice(diff)}원 저렴`; verdictClass = 'ok'; }
+        else { verdict = `사입이 ${dl}당 ${formatPrice(diff)}원 저렴`; verdictClass = 'soon'; }
         verdictHtml = `<div class="pc-wide"><div class="dm-dday ${verdictClass}">${verdict}${suffix}</div></div>`;
       }
       const mismatchHtml = srcs.filter(x => x.hasPrice && !x.comparable)
-        .map(x => `<div class="pc-note pc-wide">⚠️ 사입${x.n}은 단위(${x.unit})가 물류(${lu})와 종류가 달라 비교에서 제외했어요</div>`).join('');
+        .map(x => `<div class="pc-note pc-wide">⚠️ 사입${x.n}은 단위(${x.unit})가 물류(${lu})와 종류가 달라 비교에서 제외했어요</div>`).join('')
+        + ((useQty > 0 && !useOn) ? `<div class="pc-note pc-wide">⚠️ 1회 사용량 단위(${uu})가 물류(${lu})와 종류가 달라 적용하지 않았어요</div>` : '');
 
       const compareHtml = `
           <div class="pc-compare-grid" style="grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));">
             <div class="pc-price-box">
               <span class="pc-price-label">📦 물류배송</span>
-              <span class="pc-price-val">${formatPrice(unitPrice)}원/${lu}</span>
+              <span class="pc-price-val">${formatPrice(unitPrice)}원/${dl}</span>
               <span class="pc-price-sub">${formatQty(item.qty)}${lu} · 총 ${formatWon(item.total)}원</span>
               ${logiUpdated}
             </div>
@@ -6791,6 +6812,8 @@ window.moveSelectedDown = moveSelectedDown;
       qtyEl: document.getElementById('pc-input-qty'),
       totalEl: document.getElementById('pc-input-total'),
       unitEl: document.getElementById('pc-input-unit'),
+      useQtyEl: document.getElementById('pc-input-useqty'),
+      useUnitEl: document.getElementById('pc-input-useunit'),
       sourcingUnitEl: document.getElementById('pc-input-sourcingunit'),
       sourcing2UnitEl: document.getElementById('pc-input-sourcing2unit'),
       sourcingQtyEl: document.getElementById('pc-input-sourcingqty'),
@@ -6805,7 +6828,7 @@ window.moveSelectedDown = moveSelectedDown;
   }
 
   function addPriceItem() {
-    const { nameEl, companyEl, qtyEl, totalEl, unitEl, sourcingUnitEl, sourcing2UnitEl, sourcingQtyEl, sourcingTotalEl, sourcingUrlEl, sourcing2QtyEl, sourcing2TotalEl, sourcing2UrlEl, btnEl, cancelEl } = getFormEls();
+    const { nameEl, companyEl, qtyEl, totalEl, unitEl, useQtyEl, useUnitEl, sourcingUnitEl, sourcing2UnitEl, sourcingQtyEl, sourcingTotalEl, sourcingUrlEl, sourcing2QtyEl, sourcing2TotalEl, sourcing2UrlEl, btnEl, cancelEl } = getFormEls();
 
     const name = nameEl.value.trim();
     const company = companyEl.value.trim();
@@ -6822,6 +6845,9 @@ window.moveSelectedDown = moveSelectedDown;
     const sourcing2Total = s2TotalRaw === '' ? null : Number(s2TotalRaw);
     const sourcing2Url = sourcing2UrlEl.value.trim();
     const unit = unitEl.value || '개';
+    const useQtyRaw = useQtyEl.value.trim();
+    const useQty = useQtyRaw === '' || Number(useQtyRaw) <= 0 ? null : Number(useQtyRaw);
+    const useUnit = useUnitEl.value || 'g';
     const sourcingUnit = sourcingUnitEl.value || '개';
     const sourcing2Unit = sourcing2UnitEl.value || '개';
 
@@ -6842,6 +6868,8 @@ window.moveSelectedDown = moveSelectedDown;
         target.qty = qty;
         target.total = total;
         target.unit = unit;
+        target.useQty = useQty;
+        target.useUnit = useUnit;
         if (logisticsChanged) target.logisticsUpdatedAt = Date.now();
         const sourcingChanged =
           (target.sourcingUnit || '개') !== sourcingUnit ||
@@ -6873,7 +6901,7 @@ window.moveSelectedDown = moveSelectedDown;
       const newId = 'pc-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
       priceItems.push({
         id: newId,
-        name, company, qty, total, unit, logisticsUpdatedAt: Date.now(),
+        name, company, qty, total, unit, useQty, useUnit, logisticsUpdatedAt: Date.now(),
         sourcingUnit, sourcing2Unit,
         sourcingQty, sourcingTotal, sourcingUrl,
         sourcingUpdatedAt: (sourcingQty || sourcingTotal || sourcingUrl) ? Date.now() : null,
@@ -6897,6 +6925,8 @@ window.moveSelectedDown = moveSelectedDown;
     sourcing2TotalEl.value = '';
     sourcing2UrlEl.value = '';
     unitEl.value = '개';
+    useQtyEl.value = '';
+    useUnitEl.value = 'g';
     sourcingUnitEl.value = '개';
     sourcing2UnitEl.value = '개';
 
@@ -6917,7 +6947,7 @@ window.moveSelectedDown = moveSelectedDown;
   function editPriceItem(id) {
     const item = priceItems.find(i => i.id === id);
     if (!item) return;
-    const { nameEl, companyEl, qtyEl, totalEl, unitEl, sourcingUnitEl, sourcing2UnitEl, sourcingQtyEl, sourcingTotalEl, sourcingUrlEl, sourcing2QtyEl, sourcing2TotalEl, sourcing2UrlEl, btnEl, cancelEl } = getFormEls();
+    const { nameEl, companyEl, qtyEl, totalEl, unitEl, useQtyEl, useUnitEl, sourcingUnitEl, sourcing2UnitEl, sourcingQtyEl, sourcingTotalEl, sourcingUrlEl, sourcing2QtyEl, sourcing2TotalEl, sourcing2UrlEl, btnEl, cancelEl } = getFormEls();
 
     editingPriceId = id;
     nameEl.value = item.name;
@@ -6931,6 +6961,8 @@ window.moveSelectedDown = moveSelectedDown;
     sourcing2TotalEl.value = (item.sourcing2Total === null || item.sourcing2Total === undefined) ? '' : item.sourcing2Total;
     sourcing2UrlEl.value = item.sourcing2Url || '';
     unitEl.value = item.unit || '개';
+    useQtyEl.value = (item.useQty === null || item.useQty === undefined) ? '' : item.useQty;
+    useUnitEl.value = item.useUnit || 'g';
     sourcingUnitEl.value = item.sourcingUnit || '개';
     sourcing2UnitEl.value = item.sourcing2Unit || '개';
     btnEl.textContent = '수정 완료';
@@ -6959,7 +6991,7 @@ window.moveSelectedDown = moveSelectedDown;
 
   function cancelEditPriceItem() {
     editingPriceId = null;
-    const { nameEl, companyEl, qtyEl, totalEl, unitEl, sourcingUnitEl, sourcing2UnitEl, sourcingQtyEl, sourcingTotalEl, sourcingUrlEl, sourcing2QtyEl, sourcing2TotalEl, sourcing2UrlEl, btnEl, cancelEl } = getFormEls();
+    const { nameEl, companyEl, qtyEl, totalEl, unitEl, useQtyEl, useUnitEl, sourcingUnitEl, sourcing2UnitEl, sourcingQtyEl, sourcingTotalEl, sourcingUrlEl, sourcing2QtyEl, sourcing2TotalEl, sourcing2UrlEl, btnEl, cancelEl } = getFormEls();
     nameEl.value = '';
     companyEl.value = '';
     qtyEl.value = '';
@@ -6971,6 +7003,8 @@ window.moveSelectedDown = moveSelectedDown;
     sourcing2TotalEl.value = '';
     sourcing2UrlEl.value = '';
     unitEl.value = '개';
+    useQtyEl.value = '';
+    useUnitEl.value = 'g';
     sourcingUnitEl.value = '개';
     sourcing2UnitEl.value = '개';
     btnEl.textContent = '+ 품목 추가';
