@@ -110,6 +110,11 @@
   html.dark-mode .pc-price-val { color: #f0f0f0 !important; }
   html.dark-mode .pc-price-label { color: #999 !important; }
   html.dark-mode .pc-price-sub { color: #777 !important; }
+  /* 가격비교 판정줄("~가 더 저렴")·날짜관리 D-day 뱃지: 밝은 파스텔 배경이 다크모드에서 눈부셔서 어두운 톤으로 */
+  html.dark-mode .dm-dday.ok { background: #16303f !important; color: #7cc4ec !important; }
+  html.dark-mode .dm-dday.soon { background: #3a2f14 !important; color: #e8b85a !important; }
+  html.dark-mode .dm-dday.over { background: #3d1a22 !important; color: #f08a9c !important; }
+  html.dark-mode .dm-dday-label { background: #2a2540 !important; border-color: #3d3560 !important; color: #b9a6f0 !important; }
   html.dark-mode .recipe-text,
   html.dark-mode .trash-item-name,
   html.dark-mode .dm-card-dates b { color: #c2c2c2 !important; }
@@ -3584,9 +3589,10 @@ function toggleRecipeTrash() {
   const results = document.getElementById('results');
   if (results) results.style.display = isOpen ? 'none' : '';
 
-  // 휴지통이 열려있는 동안에는 "새 메뉴 추가" 버튼을 숨깁니다. (자리는 그대로 두어 삭제된 메뉴 버튼이 움직이지 않게 함)
+  // 휴지통이 열려있는 동안에는 "새 메뉴 추가" 버튼을 완전히 숨기고, 삭제된 메뉴 버튼이 그 자리(맨 왼쪽)로 이동합니다.
   const addToggleBtn = document.getElementById('recipeFormToggleBtn');
-  if (addToggleBtn) addToggleBtn.style.visibility = isOpen ? 'hidden' : '';
+  if (addToggleBtn) addToggleBtn.style.display = isOpen ? 'none' : '';
+  if (btn) btn.style.marginLeft = isOpen ? '0' : '';
   // 휴지통을 열 때 메뉴 추가/수정 폼이 펼쳐져 있으면 함께 닫습니다.
   if (isOpen) {
     const form = document.getElementById('recipeForm');
@@ -3604,8 +3610,9 @@ function closeRecipeTrash() {
   if (btn) btn.classList.remove('active');
   const results = document.getElementById('results');
   if (results) results.style.display = '';
+  if (btn) btn.style.marginLeft = '';
   const addToggleBtn = document.getElementById('recipeFormToggleBtn');
-  if (addToggleBtn) addToggleBtn.style.visibility = '';
+  if (addToggleBtn) addToggleBtn.style.display = '';
 }
 window.closeRecipeTrash = closeRecipeTrash;
 
