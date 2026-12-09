@@ -52,6 +52,7 @@
   html.dark-mode .checklist-page .progress-wrap,
   html.dark-mode .checklist-page .card,
   html.dark-mode .checklist-page .day-tab,
+  html.dark-mode .checklist-page .cl-mode-btn,
   html.dark-mode .dm-card,
   html.dark-mode .dm-input,
   html.dark-mode .dm-select,
@@ -79,7 +80,8 @@
   html.dark-mode .recipe-add-toggle-btn,
   html.dark-mode .trash-toggle-btn,
   html.dark-mode .top-action-btn,
-  html.dark-mode .checklist-page .day-tab {
+  html.dark-mode .checklist-page .day-tab,
+  html.dark-mode .checklist-page .cl-mode-btn {
     background: #2b2b2b !important;
   }
   html.dark-mode .search-row input { color: #eee !important; }
@@ -97,7 +99,8 @@
   html.dark-mode .trash-toggle-btn:hover { background: #3a3a3a !important; }
   html.dark-mode .trash-toggle-btn.active { background: #e8e8e8 !important; color: #1a1a1a !important; border-color: #e8e8e8 !important; }
   html.dark-mode .trash-toggle-btn.active:hover { background: #d0d0d0 !important; color: #1a1a1a !important; }
-  html.dark-mode .checklist-page .day-tab.active { background: #e8e8e8 !important; color: #1a1a1a !important; border-color: #e8e8e8 !important; }
+  html.dark-mode .checklist-page .day-tab.active,
+  html.dark-mode .checklist-page .cl-mode-btn.active { background: #e8e8e8 !important; color: #1a1a1a !important; border-color: #e8e8e8 !important; }
   html.dark-mode .checklist-page .item.checked .checkbox { background: #e8e8e8 !important; border-color: #e8e8e8 !important; }
   /* 원래 검정 계열이라 다크 배경에서 안 보이던 텍스트만 밝게 재지정 */
   html.dark-mode .menu-name,
@@ -686,6 +689,14 @@
     font-size: 15px; color: #1a1a1a; line-height: 1.4;
   }
   .checklist-page .empty { text-align: center; padding: 4rem 0; color: #aaa; font-size: 15px; }
+  .checklist-page .cl-mode-bar { display: flex; gap: 6px; margin-bottom: 1rem; }
+  .checklist-page .cl-mode-btn {
+    flex: 1; padding: 9px 0; font-size: 14px; font-weight: 700; text-align: center;
+    border: 1px solid #ddd; border-radius: 10px; background: #fff; color: #888;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .checklist-page .cl-mode-btn:hover { background: #f0ede8; color: #444; }
+  .checklist-page .cl-mode-btn.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
   .checklist-page .day-tab-bar { display: flex; gap: 5px; margin-bottom: 1.25rem; flex-wrap: wrap; }
   .checklist-page .day-tab {
     flex: 1; min-width: 30px; padding: 6px 0; font-size: 12px; font-weight: 700;
@@ -1647,8 +1658,7 @@
     <button class="tab-item active" id="tab-recipe" onclick="switchTab('recipe')"><span class="tab-icon">🔍</span>레시피 검색</button>
     <button class="tab-item tab-secret" id="tab-datemanage" style="display:none;" onclick="switchTab('datemanage')"><span class="tab-icon">📅</span>날짜관리</button>
     <button class="tab-item" id="tab-training" onclick="switchTab('training')"><span class="tab-icon">🎓</span>POS 트레이닝</button>
-    <button class="tab-item" id="tab-opening" onclick="switchTab('opening')"><span class="tab-icon">☀️</span>오픈 체크리스트</button>
-    <button class="tab-item" id="tab-closing" onclick="switchTab('closing')"><span class="tab-icon">🌙</span>마감 체크리스트</button>
+    <button class="tab-item" id="tab-opening" onclick="switchTab(window.lastChecklistTab || 'opening')"><span class="tab-icon">✅</span>오픈/마감 체크리스트</button>
     <button class="tab-item" id="tab-inventory" onclick="switchTab('inventory')"><span class="tab-icon">📦</span>재고표</button>
     <button class="tab-item tab-secret" id="tab-pricecompare" style="display:none;" onclick="switchTab('pricecompare')"><span class="tab-icon">💰</span>가격비교</button>
   </div>
@@ -1982,6 +1992,10 @@
   </div>
 
   <div id="view-opening" class="checklist-page" style="display:none;">
+    <div class="cl-mode-bar">
+      <button type="button" class="cl-mode-btn active" onclick="switchTab('opening')">☀️ 오픈</button>
+      <button type="button" class="cl-mode-btn" onclick="switchTab('closing')">🌙 마감</button>
+    </div>
     <h1>오픈 체크리스트</h1>
     <div class="subtitle" id="dateLabel-opening"></div>
     <div class="day-tab-bar" id="dayTabs-opening"></div>
@@ -2016,6 +2030,10 @@
   </div>
 
   <div id="view-closing" class="checklist-page" style="display:none;">
+    <div class="cl-mode-bar">
+      <button type="button" class="cl-mode-btn" onclick="switchTab('opening')">☀️ 오픈</button>
+      <button type="button" class="cl-mode-btn active" onclick="switchTab('closing')">🌙 마감</button>
+    </div>
     <h1>마감 체크리스트</h1>
     <div class="subtitle" id="dateLabel-closing"></div>
     <div class="day-tab-bar" id="dayTabs-closing"></div>
@@ -5146,8 +5164,9 @@ renderInventory();
 // 메인 탭(레시피/오픈/마감/커스텀/재고/트레이닝)을 전환하고 해당 뷰만 표시합니다.
 // 레시피 탭에서만 우하단 FAB 버튼 그룹을 표시합니다.
 function switchTab(tab) {
-  const currentActiveEl = document.querySelector('.tab-item.active');
-  const currentTab = currentActiveEl ? currentActiveEl.id.replace('tab-', '') : null;
+  const ALL_VIEWS = ['recipe', 'opening', 'closing', 'inventory', 'training', 'datemanage', 'pricecompare'];
+  // 오픈/마감은 탭 버튼 하나를 같이 쓰므로, 현재 탭은 보이는 화면 기준으로 판단합니다.
+  const currentTab = ALL_VIEWS.find(t => { const v = document.getElementById('view-' + t); return v && v.style.display !== 'none'; }) || null;
   if (tab === currentTab) return; // 이미 보고 있는 탭이면 아무 것도 하지 않음
 
   // 메뉴/항목을 수정하던 중이면, 저장하지 않고 탭을 이동해도 되는지 먼저 확인합니다.
@@ -5167,10 +5186,12 @@ function switchTab(tab) {
   if (typeof closeDateTrash === 'function') closeDateTrash();
   if (typeof closePriceTrash === 'function') closePriceTrash();
 
-  ['recipe', 'opening', 'closing', 'inventory', 'training', 'datemanage', 'pricecompare'].forEach(t => {
+  if (tab === 'opening' || tab === 'closing') window.lastChecklistTab = tab; // 통합 탭을 다시 누르면 마지막에 보던 쪽으로
+  ALL_VIEWS.forEach(t => {
     document.getElementById('view-' + t).style.display = (t === tab) ? '' : 'none';
-    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
   });
+  const activeBtnId = 'tab-' + (tab === 'closing' ? 'opening' : tab);
+  document.querySelectorAll('.tab-item').forEach(b => b.classList.toggle('active', b.id === activeBtnId));
 
 }
 
