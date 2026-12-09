@@ -280,7 +280,7 @@
   .rf-temp-row { display: flex; align-items: center; gap: 8px; }
   .rf-temp-tag { font-size: 11px; font-weight: 700; color: #aaa; width: 34px; flex-shrink: 0; }
   .rf-temp-row textarea.dm-input { flex: 1; resize: vertical; min-height: 34px; }
-  .cat-badge { font-size: 11px; padding: 3px 9px; border-radius: 99px; font-weight: 600; }
+  .cat-badge { font-size: 11px; padding: 3px 9px; border-radius: 99px; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
   .cat-커피        { background: #FEF3C7; color: #92400E; }
   .cat-논커피      { background: #D1FAE5; color: #065F46; }
   .cat-에이드주스  { background: #FFE4E6; color: #9F1239; }
@@ -296,7 +296,7 @@
     font-size: 11px; font-weight: 700; color: #aaa;
     letter-spacing: 0.06em; margin-bottom: 6px;
   }
-  .menu-name { font-size: 16px; font-weight: 600; color: #1a1a1a; }
+  .menu-name { font-size: 16px; font-weight: 600; color: #1a1a1a; min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
   .size-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
   .size-block { border: 1px solid #f0ede8; border-radius: 10px; padding: 6px 12px; background: #fafaf8; }
   .size-label { font-size: 11px; font-weight: 700; color: #aaa; margin-bottom: 8px; letter-spacing: 0.06em; }
