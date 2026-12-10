@@ -919,6 +919,8 @@
   .pc-src-link:hover { background: #ffefd0; }
   html.dark-mode .pc-src-link { background: #3a3326 !important; color: #f0c674 !important; border-color: #5a4a2c !important; }
   .pc-updated.none { color: #bbb; }
+  .pc-box-company { align-self: flex-start; font-size: 10.5px; font-weight: 700; color: #555; background: #eceae4; border-radius: 6px; padding: 1px 6px; margin-bottom: 1px; }
+  html.dark-mode .pc-box-company { background: #333 !important; color: #ccc !important; }
   /* 품목 추가 폼 - 물류배송 / 사입 정보 구역 구분 */
   .pc-section { display: flex; flex-direction: column; gap: 10px; border-radius: 12px; padding: 12px; }
   .pc-section-title { font-size: 13px; font-weight: 800; color: #1a1a1a; }
@@ -2883,7 +2885,7 @@
 
   <div id="view-pricecompare" class="checklist-page pricecompare-page" style="display:none;">
     <h1>가격비교</h1>
-    <div class="subtitle">물류배송 개당 가격과 사입 개당 가격을 한 눈에 비교해요</div>
+    <div class="subtitle">물류배송 개당 가격과 사입(최대 3곳) 개당 가격을 한 눈에 비교해요</div>
 
     <div class="dm-form">
       <div class="pc-form-toggle-header" id="pcFormToggleBtn" onclick="togglePriceForm()">
@@ -2896,7 +2898,7 @@
       </div>
       <div class="dm-form-row dm-form-row-inline">
         <div class="dm-field">
-          <label class="dm-field-label">제조사명</label>
+          <label class="dm-field-label">제조사명 <small>(물류배송 기준)</small></label>
           <input type="text" id="pc-input-company" class="dm-input" placeholder="예: OO식품">
         </div>
         <div class="dm-field">
@@ -2921,6 +2923,12 @@
       <div class="pc-section-title">🛒 사입 정보 1 <small>(선택 · 수정하면 날짜/시간이 기록돼요)</small></div>
       <div class="dm-form-row dm-form-row-inline">
         <div class="dm-field">
+          <label class="dm-field-label">제조사명 <small>(비우면 물류배송과 동일)</small></label>
+          <input type="text" id="pc-input-sourcingcompany" class="dm-input" placeholder="다르면 입력 (예: △△식품)">
+        </div>
+      </div>
+      <div class="dm-form-row dm-form-row-inline">
+        <div class="dm-field">
           <label class="dm-field-label">사입 총 수량 · 단위</label>
           <div class="pc-qty-row"><input type="number" id="pc-input-sourcingqty" class="dm-input" placeholder="10" min="0" step="any"><select id="pc-input-sourcingunit" class="dm-input pc-unit"><option value="개">개</option><option value="g">g</option><option value="kg">kg</option><option value="ml">ml</option><option value="L">L</option></select></div>
         </div>
@@ -2940,6 +2948,12 @@
       <div class="pc-section-title">🛒 사입 정보 2 <small>(선택 · 사입 정보 1과 따로 수정 시간이 기록돼요)</small></div>
       <div class="dm-form-row dm-form-row-inline">
         <div class="dm-field">
+          <label class="dm-field-label">제조사명 <small>(비우면 물류배송과 동일)</small></label>
+          <input type="text" id="pc-input-sourcing2company" class="dm-input" placeholder="다르면 입력 (예: △△식품)">
+        </div>
+      </div>
+      <div class="dm-form-row dm-form-row-inline">
+        <div class="dm-field">
           <label class="dm-field-label">사입 총 수량 · 단위</label>
           <div class="pc-qty-row"><input type="number" id="pc-input-sourcing2qty" class="dm-input" placeholder="10" min="0" step="any"><select id="pc-input-sourcing2unit" class="dm-input pc-unit"><option value="개">개</option><option value="g">g</option><option value="kg">kg</option><option value="ml">ml</option><option value="L">L</option></select></div>
         </div>
@@ -2952,6 +2966,31 @@
         <div class="dm-field">
           <label class="dm-field-label">사입처 URL (선택)</label>
           <input type="url" id="pc-input-sourcing2url" class="dm-input" placeholder="사입처 상품 페이지 링크 붙여넣기">
+        </div>
+      </div>
+      </div>
+      <div class="pc-section pc-section-src">
+      <div class="pc-section-title">🛒 사입 정보 3 <small>(선택 · 따로 수정 시간이 기록돼요)</small></div>
+      <div class="dm-form-row dm-form-row-inline">
+        <div class="dm-field">
+          <label class="dm-field-label">제조사명 <small>(비우면 물류배송과 동일)</small></label>
+          <input type="text" id="pc-input-sourcing3company" class="dm-input" placeholder="다르면 입력 (예: △△식품)">
+        </div>
+      </div>
+      <div class="dm-form-row dm-form-row-inline">
+        <div class="dm-field">
+          <label class="dm-field-label">사입 총 수량 · 단위</label>
+          <div class="pc-qty-row"><input type="number" id="pc-input-sourcing3qty" class="dm-input" placeholder="10" min="0" step="any"><select id="pc-input-sourcing3unit" class="dm-input pc-unit"><option value="개">개</option><option value="g">g</option><option value="kg">kg</option><option value="ml">ml</option><option value="L">L</option></select></div>
+        </div>
+        <div class="dm-field">
+          <label class="dm-field-label">사입 총 금액(원)</label>
+          <input type="number" id="pc-input-sourcing3total" class="dm-input" placeholder="50000" min="0" step="1">
+        </div>
+      </div>
+      <div class="dm-form-row dm-form-row-inline">
+        <div class="dm-field">
+          <label class="dm-field-label">사입처 URL (선택)</label>
+          <input type="url" id="pc-input-sourcing3url" class="dm-input" placeholder="사입처 상품 페이지 링크 붙여넣기">
         </div>
       </div>
       </div>
@@ -6734,8 +6773,9 @@ window.moveSelectedDown = moveSelectedDown;
 
       // 사입 정보 1, 2 - 각각 가격/단위/URL/수정 시각을 따로 관리합니다.
       const srcs = [
-        { n: 1, qty: item.sourcingQty,  total: item.sourcingTotal,  unit: item.sourcingUnit  || '개', url: item.sourcingUrl,  at: item.sourcingUpdatedAt },
-        { n: 2, qty: item.sourcing2Qty, total: item.sourcing2Total, unit: item.sourcing2Unit || '개', url: item.sourcing2Url, at: item.sourcing2UpdatedAt }
+        { n: 1, qty: item.sourcingQty,  total: item.sourcingTotal,  unit: item.sourcingUnit  || '개', url: item.sourcingUrl,  at: item.sourcingUpdatedAt,  company: (item.sourcingCompany || '').trim() },
+        { n: 2, qty: item.sourcing2Qty, total: item.sourcing2Total, unit: item.sourcing2Unit || '개', url: item.sourcing2Url, at: item.sourcing2UpdatedAt, company: (item.sourcing2Company || '').trim() },
+        { n: 3, qty: item.sourcing3Qty, total: item.sourcing3Total, unit: item.sourcing3Unit || '개', url: item.sourcing3Url, at: item.sourcing3UpdatedAt, company: (item.sourcing3Company || '').trim() }
       ].map(x => {
         const hasPrice = !!x.qty && !!x.total;
         const si = unitInfo(x.unit);
@@ -6745,10 +6785,10 @@ window.moveSelectedDown = moveSelectedDown;
           price: hasPrice ? x.total / x.qty : null,
           comparable,
           priceInLogiUnit: comparable ? (useOn ? (x.total / (x.qty * si.f)) * k : (x.total / (x.qty * si.f)) * li.f) : null, // 표시 기준으로 환산한 단가
-          hasInfo: hasPrice || !!x.url
+          hasInfo: hasPrice || !!x.url || !!x.company
         });
       });
-      const shown = srcs.filter(x => x.n === 1 || x.hasInfo); // 사입 2는 입력했을 때만 표시
+      const shown = srcs.filter(x => x.n === 1 || x.hasInfo); // 사입 2, 3은 입력했을 때만 표시
       const multi = shown.length > 1;
 
       const srcBox = x => {
@@ -6756,11 +6796,13 @@ window.moveSelectedDown = moveSelectedDown;
         const updated = !x.hasInfo ? '' : (x.at
           ? `<div class="pc-updated">🕒 <span style="display:inline-block;vertical-align:top">${formatDateTimeLines(x.at)}</span></div>`
           : `<div class="pc-updated none">🕒 수정일 기록 없음</div>`);
+        const coTag = x.company ? `<span class="pc-box-company">${escapeHtml(x.company)}</span>` : '';
         const linkBtn = x.url
           ? `<a class="pc-src-link" href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer">🔗 사입처${multi ? ' ' + x.n : ''} 링크 열기</a>` : '';
         if (x.hasPrice && useOn && x.comparable) {
           return `<div class="pc-price-box">
               <span class="pc-price-label">${label}</span>
+              ${coTag}
               <span class="pc-price-val">${formatPrice(x.priceInLogiUnit)}원/${dl}</span>
               <span class="pc-price-sub">${formatQty(x.qty)}${x.unit} · 총 ${formatWon(x.total)}원</span>
               ${updated}
@@ -6772,6 +6814,7 @@ window.moveSelectedDown = moveSelectedDown;
             ? `<span class="pc-price-sub">≈ ${formatPrice(x.priceInLogiUnit)}원/${lu}</span>` : '';
           return `<div class="pc-price-box">
               <span class="pc-price-label">${label}</span>
+              ${coTag}
               <span class="pc-price-val">${formatPrice(x.price)}원/${x.unit}</span>
               <span class="pc-price-sub">${formatQty(x.qty)}${x.unit} · 총 ${formatWon(x.total)}원</span>
               ${conv}
@@ -6779,7 +6822,7 @@ window.moveSelectedDown = moveSelectedDown;
               ${linkBtn}
             </div>`;
         }
-        return `<div class="pc-price-box pc-price-empty"><span class="pc-price-label">${label}</span><span class="pc-price-val">가격 미입력</span>${updated}${linkBtn}</div>`;
+        return `<div class="pc-price-box pc-price-empty"><span class="pc-price-label">${label}</span>${coTag}<span class="pc-price-val">가격 미입력</span>${updated}${linkBtn}</div>`;
       };
 
       const comparableSrcs = srcs.filter(x => x.comparable);
@@ -6802,6 +6845,7 @@ window.moveSelectedDown = moveSelectedDown;
           <div class="pc-compare-grid" style="grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));">
             <div class="pc-price-box">
               <span class="pc-price-label">📦 물류배송</span>
+              ${item.company ? `<span class="pc-box-company">${escapeHtml(item.company)}</span>` : ''}
               <span class="pc-price-val">${formatPrice(unitPrice)}원/${dl}</span>
               <span class="pc-price-sub">${formatQty(item.qty)}${lu} · 총 ${formatWon(item.total)}원</span>
               ${logiUpdated}
@@ -6849,6 +6893,13 @@ window.moveSelectedDown = moveSelectedDown;
       useUnitEl: document.getElementById('pc-input-useunit'),
       sourcingUnitEl: document.getElementById('pc-input-sourcingunit'),
       sourcing2UnitEl: document.getElementById('pc-input-sourcing2unit'),
+      sourcing3UnitEl: document.getElementById('pc-input-sourcing3unit'),
+      sourcingCompanyEl: document.getElementById('pc-input-sourcingcompany'),
+      sourcing2CompanyEl: document.getElementById('pc-input-sourcing2company'),
+      sourcing3CompanyEl: document.getElementById('pc-input-sourcing3company'),
+      sourcing3QtyEl: document.getElementById('pc-input-sourcing3qty'),
+      sourcing3TotalEl: document.getElementById('pc-input-sourcing3total'),
+      sourcing3UrlEl: document.getElementById('pc-input-sourcing3url'),
       sourcingQtyEl: document.getElementById('pc-input-sourcingqty'),
       sourcingTotalEl: document.getElementById('pc-input-sourcingtotal'),
       sourcingUrlEl: document.getElementById('pc-input-sourcingurl'),
@@ -6861,7 +6912,7 @@ window.moveSelectedDown = moveSelectedDown;
   }
 
   function addPriceItem() {
-    const { nameEl, companyEl, qtyEl, totalEl, unitEl, useQtyEl, useUnitEl, sourcingUnitEl, sourcing2UnitEl, sourcingQtyEl, sourcingTotalEl, sourcingUrlEl, sourcing2QtyEl, sourcing2TotalEl, sourcing2UrlEl, btnEl, cancelEl } = getFormEls();
+    const { nameEl, companyEl, qtyEl, totalEl, unitEl, useQtyEl, useUnitEl, sourcingUnitEl, sourcing2UnitEl, sourcing3UnitEl, sourcingCompanyEl, sourcing2CompanyEl, sourcing3CompanyEl, sourcing3QtyEl, sourcing3TotalEl, sourcing3UrlEl, sourcingQtyEl, sourcingTotalEl, sourcingUrlEl, sourcing2QtyEl, sourcing2TotalEl, sourcing2UrlEl, btnEl, cancelEl } = getFormEls();
 
     const name = nameEl.value.trim();
     const company = companyEl.value.trim();
@@ -6877,12 +6928,21 @@ window.moveSelectedDown = moveSelectedDown;
     const sourcing2Qty = s2QtyRaw === '' ? null : Number(s2QtyRaw);
     const sourcing2Total = s2TotalRaw === '' ? null : Number(s2TotalRaw);
     const sourcing2Url = sourcing2UrlEl.value.trim();
+    const s3QtyRaw = sourcing3QtyEl.value.trim();
+    const s3TotalRaw = sourcing3TotalEl.value.trim();
+    const sourcing3Qty = s3QtyRaw === '' ? null : Number(s3QtyRaw);
+    const sourcing3Total = s3TotalRaw === '' ? null : Number(s3TotalRaw);
+    const sourcing3Url = sourcing3UrlEl.value.trim();
+    const sourcingCompany = sourcingCompanyEl.value.trim();
+    const sourcing2Company = sourcing2CompanyEl.value.trim();
+    const sourcing3Company = sourcing3CompanyEl.value.trim();
     const unit = unitEl.value || '개';
     const useQtyRaw = useQtyEl.value.trim();
     const useQty = useQtyRaw === '' || Number(useQtyRaw) <= 0 ? null : Number(useQtyRaw);
     const useUnit = useUnitEl.value || 'g';
     const sourcingUnit = sourcingUnitEl.value || '개';
     const sourcing2Unit = sourcing2UnitEl.value || '개';
+    const sourcing3Unit = sourcing3UnitEl.value || '개';
 
     if (!name) { nameEl.focus(); return; }
     if (!company) { companyEl.focus(); return; }
@@ -6908,22 +6968,38 @@ window.moveSelectedDown = moveSelectedDown;
           (target.sourcingUnit || '개') !== sourcingUnit ||
           (target.sourcingQty ?? null) !== sourcingQty ||
           (target.sourcingTotal ?? null) !== sourcingTotal ||
-          (target.sourcingUrl || '') !== sourcingUrl;
+          (target.sourcingUrl || '') !== sourcingUrl ||
+          (target.sourcingCompany || '') !== sourcingCompany;
         target.sourcingUnit = sourcingUnit;
         target.sourcingQty = sourcingQty;
         target.sourcingTotal = sourcingTotal;
         target.sourcingUrl = sourcingUrl;
-        if (sourcingChanged) target.sourcingUpdatedAt = Date.now();
+        target.sourcingCompany = sourcingCompany;
+        if (sourcingChanged) target.sourcingUpdatedAt = (sourcingQty || sourcingTotal || sourcingUrl || sourcingCompany) ? Date.now() : null;
         const sourcing2Changed =
           (target.sourcing2Unit || '개') !== sourcing2Unit ||
           (target.sourcing2Qty ?? null) !== sourcing2Qty ||
           (target.sourcing2Total ?? null) !== sourcing2Total ||
-          (target.sourcing2Url || '') !== sourcing2Url;
+          (target.sourcing2Url || '') !== sourcing2Url ||
+          (target.sourcing2Company || '') !== sourcing2Company;
         target.sourcing2Unit = sourcing2Unit;
         target.sourcing2Qty = sourcing2Qty;
         target.sourcing2Total = sourcing2Total;
         target.sourcing2Url = sourcing2Url;
-        if (sourcing2Changed) target.sourcing2UpdatedAt = (sourcing2Qty || sourcing2Total || sourcing2Url) ? Date.now() : null;
+        target.sourcing2Company = sourcing2Company;
+        if (sourcing2Changed) target.sourcing2UpdatedAt = (sourcing2Qty || sourcing2Total || sourcing2Url || sourcing2Company) ? Date.now() : null;
+        const sourcing3Changed =
+          (target.sourcing3Unit || '개') !== sourcing3Unit ||
+          (target.sourcing3Qty ?? null) !== sourcing3Qty ||
+          (target.sourcing3Total ?? null) !== sourcing3Total ||
+          (target.sourcing3Url || '') !== sourcing3Url ||
+          (target.sourcing3Company || '') !== sourcing3Company;
+        target.sourcing3Unit = sourcing3Unit;
+        target.sourcing3Qty = sourcing3Qty;
+        target.sourcing3Total = sourcing3Total;
+        target.sourcing3Url = sourcing3Url;
+        target.sourcing3Company = sourcing3Company;
+        if (sourcing3Changed) target.sourcing3UpdatedAt = (sourcing3Qty || sourcing3Total || sourcing3Url || sourcing3Company) ? Date.now() : null;
         delete target.coupangQty; delete target.coupangTotal; delete target.coupangPrice; // 이전 버전 필드 정리
       }
       editingPriceId = null;
@@ -6935,11 +7011,13 @@ window.moveSelectedDown = moveSelectedDown;
       priceItems.push({
         id: newId,
         name, company, qty, total, unit, useQty, useUnit, logisticsUpdatedAt: Date.now(),
-        sourcingUnit, sourcing2Unit,
-        sourcingQty, sourcingTotal, sourcingUrl,
-        sourcingUpdatedAt: (sourcingQty || sourcingTotal || sourcingUrl) ? Date.now() : null,
-        sourcing2Qty, sourcing2Total, sourcing2Url,
-        sourcing2UpdatedAt: (sourcing2Qty || sourcing2Total || sourcing2Url) ? Date.now() : null
+        sourcingUnit, sourcing2Unit, sourcing3Unit,
+        sourcingQty, sourcingTotal, sourcingUrl, sourcingCompany,
+        sourcingUpdatedAt: (sourcingQty || sourcingTotal || sourcingUrl || sourcingCompany) ? Date.now() : null,
+        sourcing2Qty, sourcing2Total, sourcing2Url, sourcing2Company,
+        sourcing2UpdatedAt: (sourcing2Qty || sourcing2Total || sourcing2Url || sourcing2Company) ? Date.now() : null,
+        sourcing3Qty, sourcing3Total, sourcing3Url, sourcing3Company,
+        sourcing3UpdatedAt: (sourcing3Qty || sourcing3Total || sourcing3Url || sourcing3Company) ? Date.now() : null
       });
       editedId = newId;
     }
@@ -6957,6 +7035,13 @@ window.moveSelectedDown = moveSelectedDown;
     sourcing2QtyEl.value = '';
     sourcing2TotalEl.value = '';
     sourcing2UrlEl.value = '';
+    sourcing3QtyEl.value = '';
+    sourcing3TotalEl.value = '';
+    sourcing3UrlEl.value = '';
+    sourcingCompanyEl.value = '';
+    sourcing2CompanyEl.value = '';
+    sourcing3CompanyEl.value = '';
+    sourcing3UnitEl.value = '개';
     unitEl.value = '개';
     useQtyEl.value = '';
     useUnitEl.value = 'g';
@@ -6980,7 +7065,7 @@ window.moveSelectedDown = moveSelectedDown;
   function editPriceItem(id) {
     const item = priceItems.find(i => i.id === id);
     if (!item) return;
-    const { nameEl, companyEl, qtyEl, totalEl, unitEl, useQtyEl, useUnitEl, sourcingUnitEl, sourcing2UnitEl, sourcingQtyEl, sourcingTotalEl, sourcingUrlEl, sourcing2QtyEl, sourcing2TotalEl, sourcing2UrlEl, btnEl, cancelEl } = getFormEls();
+    const { nameEl, companyEl, qtyEl, totalEl, unitEl, useQtyEl, useUnitEl, sourcingUnitEl, sourcing2UnitEl, sourcing3UnitEl, sourcingCompanyEl, sourcing2CompanyEl, sourcing3CompanyEl, sourcing3QtyEl, sourcing3TotalEl, sourcing3UrlEl, sourcingQtyEl, sourcingTotalEl, sourcingUrlEl, sourcing2QtyEl, sourcing2TotalEl, sourcing2UrlEl, btnEl, cancelEl } = getFormEls();
 
     editingPriceId = id;
     nameEl.value = item.name;
@@ -6993,6 +7078,13 @@ window.moveSelectedDown = moveSelectedDown;
     sourcing2QtyEl.value = (item.sourcing2Qty === null || item.sourcing2Qty === undefined) ? '' : item.sourcing2Qty;
     sourcing2TotalEl.value = (item.sourcing2Total === null || item.sourcing2Total === undefined) ? '' : item.sourcing2Total;
     sourcing2UrlEl.value = item.sourcing2Url || '';
+    sourcing3QtyEl.value = (item.sourcing3Qty === null || item.sourcing3Qty === undefined) ? '' : item.sourcing3Qty;
+    sourcing3TotalEl.value = (item.sourcing3Total === null || item.sourcing3Total === undefined) ? '' : item.sourcing3Total;
+    sourcing3UrlEl.value = item.sourcing3Url || '';
+    sourcingCompanyEl.value = item.sourcingCompany || '';
+    sourcing2CompanyEl.value = item.sourcing2Company || '';
+    sourcing3CompanyEl.value = item.sourcing3Company || '';
+    sourcing3UnitEl.value = item.sourcing3Unit || '개';
     unitEl.value = item.unit || '개';
     useQtyEl.value = (item.useQty === null || item.useQty === undefined) ? '' : item.useQty;
     useUnitEl.value = item.useUnit || 'g';
@@ -7024,7 +7116,7 @@ window.moveSelectedDown = moveSelectedDown;
 
   function cancelEditPriceItem() {
     editingPriceId = null;
-    const { nameEl, companyEl, qtyEl, totalEl, unitEl, useQtyEl, useUnitEl, sourcingUnitEl, sourcing2UnitEl, sourcingQtyEl, sourcingTotalEl, sourcingUrlEl, sourcing2QtyEl, sourcing2TotalEl, sourcing2UrlEl, btnEl, cancelEl } = getFormEls();
+    const { nameEl, companyEl, qtyEl, totalEl, unitEl, useQtyEl, useUnitEl, sourcingUnitEl, sourcing2UnitEl, sourcing3UnitEl, sourcingCompanyEl, sourcing2CompanyEl, sourcing3CompanyEl, sourcing3QtyEl, sourcing3TotalEl, sourcing3UrlEl, sourcingQtyEl, sourcingTotalEl, sourcingUrlEl, sourcing2QtyEl, sourcing2TotalEl, sourcing2UrlEl, btnEl, cancelEl } = getFormEls();
     nameEl.value = '';
     companyEl.value = '';
     qtyEl.value = '';
@@ -7035,6 +7127,13 @@ window.moveSelectedDown = moveSelectedDown;
     sourcing2QtyEl.value = '';
     sourcing2TotalEl.value = '';
     sourcing2UrlEl.value = '';
+    sourcing3QtyEl.value = '';
+    sourcing3TotalEl.value = '';
+    sourcing3UrlEl.value = '';
+    sourcingCompanyEl.value = '';
+    sourcing2CompanyEl.value = '';
+    sourcing3CompanyEl.value = '';
+    sourcing3UnitEl.value = '개';
     unitEl.value = '개';
     useQtyEl.value = '';
     useUnitEl.value = 'g';
