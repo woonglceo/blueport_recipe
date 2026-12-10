@@ -51,7 +51,7 @@
   .dm-alert-go { width: 100%; margin-top: 10px; padding: 10px; border: 1px solid #ccc7bc; border-radius: 10px; background: #f5f4f0; font-size: 13px; font-weight: 700; color: #333; cursor: pointer; }
   .brand-logo { display: block; height: 18px; width: auto; max-width: 100%; }
   .brand { font-size: 13px; font-weight: 700; color: #6b6b6b; letter-spacing: 0.08em; text-transform: uppercase; }
-  .top-actions { display: flex; gap: 6px; position: relative; flex-shrink: 0; }
+  .top-actions { display: flex; gap: 6px; position: relative; z-index: 100; flex-shrink: 0; } /* 고정(sticky) 탭바(z-index 60)보다 위에 떠야 백업/복원 메뉴가 안 가려짐 */
   .brand-left { flex-direction: column; align-items: flex-start; gap: 0; } /* 관리자모드 뱃지(+느낌표)는 로고 위 줄 */
   .brand-admin-row { display: flex; align-items: center; gap: 6px; }
   .brand-logo-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
