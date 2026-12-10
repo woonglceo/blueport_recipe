@@ -12,6 +12,8 @@
      그 높이만큼 공백이 남고 터치 위치가 어긋날 수 있어요. 가로 넘침 차단은 .container 안쪽에서만 합니다. */
   body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f4f0; color: #1a1a1a; min-height: 100vh; min-height: 100dvh; }
   .container { max-width: 760px; margin: 0 auto; padding: 2rem 1.25rem; overflow-x: clip; }
+  /* POS 트레이닝 탭은 화면 전체 폭(100vw)으로 넓게 펼쳐 쓰므로, 이 탭에서만 container의 가로 클립을 해제 (안 그러면 760px 폭으로 잘림) */
+  body.training-active .container { overflow-x: visible; }
   .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
   .brand-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .admin-badge {
@@ -1606,28 +1608,30 @@
 }
 .training-split {
   display: flex;
+  flex-direction: column; /* 두 줄: 위 = 주문서, 아래 = POS 메뉴판 */
   width: 100%;
-  height: calc(100vh - 110px);
-  min-height: 600px;
   background: #2a3060;
 }
 #cafeTrainingView {
-  width: 35%;
+  width: 100%;
+  height: auto;
   flex-shrink: 0;
-  overflow-y: auto;
-  border-right: 5px solid #3a4480;
+  border-bottom: 5px solid #3a4480;
   box-sizing: border-box;
   padding: 10px;
 }
+#cafeTrainingView .wrapper { max-width: 760px; margin: 0 auto; }
+#cafeTrainingView .receipt { min-height: 240px; }
 #posMenuView {
-  width: 65%;
+  width: 100%;
+  height: calc(100vh - 110px);
+  min-height: 600px;
   flex-shrink: 0;
   overflow: hidden;
 }
 @media (max-width: 900px) {
-  .training-split { flex-direction: column; height: auto; }
   #cafeTrainingView, #posMenuView { width: 100%; }
-  #posMenuView { height: auto; }
+  #posMenuView { height: auto; min-height: 0; }
   #posMenuView .pos-top {
     flex-direction: column;
     overflow-x: hidden;
@@ -3099,6 +3103,19 @@ window.reloadFromBrand = function () {
   const isEditingRecipe = typeof editingRecipeId !== 'undefined' && editingRecipeId !== null;
   const isEditingDateItem = typeof window.isDateManageEditing === 'function' && window.isDateManageEditing();
   const isEditingPriceItem = typeof window.isPriceCompareEditing === 'function' && window.isPriceCompareEditing();
+
+  // 전체화면 중에는 location.reload() 를 하면 전체화면이 풀리므로, 새로고침 대신 첫 화면(레시피 검색)으로 되돌립니다.
+  if (document.fullscreenElement) {
+    if ((isEditingRecipe || isEditingDateItem || isEditingPriceItem) && !confirm('수정 중인 내용이 있어요. 저장하지 않고 처음 화면으로 돌아갈까요?')) return;
+    if (isEditingRecipe && typeof cancelEditRecipeItem === 'function') cancelEditRecipeItem();
+    if (isEditingDateItem && typeof cancelEditDateItem === 'function') cancelEditDateItem();
+    if (isEditingPriceItem && typeof cancelEditPriceItem === 'function') cancelEditPriceItem();
+    if (typeof resetAll === 'function') { try { resetAll(); } catch (e) {} }
+    if (typeof switchTab === 'function') switchTab('recipe');
+    window.scrollTo(0, 0);
+    return;
+  }
+
   const hasPending = pendingSyncState.opening || pendingSyncState.closing || pendingSyncState.datemanage
     || pendingSyncState.recipes || pendingSyncState.pricecompare;
   if (isEditingRecipe || isEditingDateItem || isEditingPriceItem || hasPending) {
@@ -5286,6 +5303,7 @@ function switchTab(tab) {
   });
   const activeBtnId = 'tab-' + (tab === 'closing' ? 'opening' : tab);
   document.querySelectorAll('.tab-item').forEach(b => b.classList.toggle('active', b.id === activeBtnId));
+  document.body.classList.toggle('training-active', tab === 'training');
 
 }
 
