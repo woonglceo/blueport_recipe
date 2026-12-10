@@ -7715,6 +7715,36 @@ function downloadSource() {
     return { docCount, payload: { app: 'bluepot-recipe', exportedAt: new Date().toISOString(), collections } };
   }
 
+  // 백업/복원 결과를 사람이 알아보기 쉬운 문구로 요약 (Firebase 내부 "문서" 개수 대신 실제 데이터 개수)
+  function summarize(cols) {
+    const items = (c, id) => {
+      const d = cols[c] && cols[c][id];
+      return d && Array.isArray(d.items) ? d.items : null;
+    };
+    const lines = [];
+    const menus = items('recipes', 'menus');
+    if (menus) {
+      const del = menus.filter(m => m && m.deleted).length;
+      lines.push('· 레시피 메뉴 ' + (menus.length - del) + '개' + (del ? ' (삭제함 ' + del + '개 별도)' : ''));
+    }
+    const dm = items('dateManage', 'items');
+    if (dm) {
+      const del = dm.filter(m => m && m.deleted).length;
+      lines.push('· 날짜관리 ' + (dm.length - del) + '개' + (del ? ' (삭제함 ' + del + '개 별도)' : ''));
+    }
+    const pc = items('priceCompare', 'items');
+    if (pc) {
+      const del = pc.filter(m => m && m.deleted).length;
+      lines.push('· 가격비교 ' + (pc.length - del) + '개' + (del ? ' (삭제함 ' + del + '개 별도)' : ''));
+    }
+    const st = cols.checklistStructure || {};
+    const stNames = ['opening', 'closing'].filter(k => st[k]).map(k => k === 'opening' ? '오픈' : '마감');
+    if (stNames.length) lines.push('· ' + stNames.join('/') + ' 체크리스트 항목 구성');
+    const cs = cols.checklistState ? Object.keys(cols.checklistState).length : 0;
+    if (cs) lines.push('· 체크리스트 체크 기록 ' + cs + '건');
+    return lines.join('\n') || '(내용 없음)';
+  }
+
   function downloadPayload(payload, prefix) {
     const now = new Date();
     const p = n => String(n).padStart(2, '0');
@@ -7738,7 +7768,7 @@ function downloadSource() {
     try {
       const { docCount, payload } = await buildBackupPayload();
       downloadPayload(payload, 'bluepot-backup');
-      alert('백업 파일을 내려받았어요. (문서 ' + docCount + '개)');
+      alert('백업 파일 1개를 내려받았어요.\n\n' + summarize(payload.collections));
     } catch (e) {
       console.error('백업 실패:', e);
       alert('백업에 실패했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.');
@@ -7786,8 +7816,8 @@ function downloadSource() {
     }
 
     const { clean, docCount } = parsed;
-    const summary = Object.keys(clean).map(n => '· ' + n + ': ' + Object.keys(clean[n]).length + '개').join('\n');
-    if (!confirm('⚠️ 백업 파일로 복원할까요?\n\n' + summary + '\n(총 ' + docCount + '개 문서)\n\n'
+    const summary = summarize(clean);
+    if (!confirm('⚠️ 백업 파일로 복원할까요?\n\n' + summary + '\n\n'
       + '파일에 들어있는 문서는 현재 데이터를 덮어써요. 모든 기기에 바로 반영되고 되돌릴 수 없어요.\n'
       + '복원 전에 현재 데이터를 자동으로 백업 파일로 내려받아요.')) return;
 
@@ -7814,7 +7844,7 @@ function downloadSource() {
         await batch.commit();
       }
 
-      alert('복원이 끝났어요. (문서 ' + writes.length + '개)\n최신 데이터를 불러오기 위해 페이지를 새로고침할게요.');
+      alert('복원이 끝났어요.\n최신 데이터를 불러오기 위해 페이지를 새로고침할게요.');
       window.__skipUnloadWarning = true;
       location.reload();
     } catch (e) {
