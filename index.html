@@ -977,6 +977,8 @@
     background: #fff; outline: none; transition: border 0.15s;
   }
   .pc-search-row input:focus { border-color: #aaa; }
+  .pc-search-row input { text-overflow: ellipsis; }
+  @media (max-width: 420px) { .pc-search-row input { font-size: 14px; padding-left: 12px; } }
   .pc-search-clear {
     position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
     width: 28px; height: 28px; border: none; border-radius: 50%;
@@ -3122,7 +3124,7 @@
     </div>
 
     <div class="pc-search-row">
-      <input type="text" id="pc-search" placeholder="품목명·업체명 또는 초성 검색 (예: ㅇㅁㄹㅋㄴ)" autocomplete="off" oninput="renderPriceItems()" onkeydown="if(event.key==='Enter')this.blur()">
+      <input type="text" id="pc-search" placeholder="품목·업체명 검색 (초성 가능)" autocomplete="off" oninput="renderPriceItems()" onkeydown="if(event.key==='Enter')this.blur()">
       <button type="button" class="pc-search-clear" id="pc-search-clear" aria-label="검색어 지우기" onclick="clearPriceSearch()">✕</button>
     </div>
 
@@ -3163,7 +3165,7 @@
         </div>
         <div class="dm-field pay-bulk-d">
           <label class="dm-field-label">날짜 일괄 추가 (일만 입력)</label>
-          <input type="text" id="pay-bd" class="dm-input" placeholder="예: 2-4 9-11 14 16-18" autocomplete="off">
+          <input type="text" id="pay-bd" class="dm-input" placeholder="예: 2-4 9-11 14 (전달은 11/30)" autocomplete="off">
         </div>
         <button type="button" class="dm-add-btn pay-bulk-b" id="pay-bulk">추가</button>
       </div>
@@ -8012,7 +8014,7 @@ function downloadSource() {
     const gross = Math.round(paid * wage);
     const tax = Math.floor(gross * 33 / 10000) * 10; // 3.3% 원천징수, 10원 단위 절사
     const net = gross - tax;
-    const first = items.map(x => parseDate(x.d)).sort((a, b) => a - b)[0];
+    const first = items.map(x => parseDate(x.d)).sort((a, b) => a - b).pop(); // 달이 걸친 주는 뒤쪽 달 급여로 묶으므로 마지막 날짜의 월을 사용
     const L = [];
     L.push((p.name.trim() ? p.name.trim() + '님 ' : '') + (first.getMonth() + 1) + '월 급여 계산 상세 내역 보내드립니다.', '');
     L.push('- 실근무 시간: ' + fmt(work) + '시간', '');
@@ -8023,7 +8025,7 @@ function downloadSource() {
     });
     L.push('', '- 총 지급 시간: ' + fmt(work) + '시간 + ' + fmt(jhTotal) + '시간 = ' + fmt(paid) + '시간', '');
     L.push('- 세전 급여: ' + fmt(paid) + '시간 * ' + won(wage) + '원 = ' + won(gross) + '원', '');
-    L.push('- 3.3% 세금 공제: ' + won(tax) + '원 (' + won(gross) + '원 * 0.033)', '');
+    L.push('- 3.3% 세금 공제: ' + won(tax) + '원 (' + won(gross) + '원 * 0.033, 10원 미만 절사)', '');
     L.push('- 실제 이체 금액: ' + won(net) + '원 (' + won(gross) + '원 - ' + won(tax) + '원)');
     return L.join('\n');
   }
@@ -8078,13 +8080,13 @@ function downloadSource() {
     $('pay-bm').value = t.getFullYear() + '-' + pad(t.getMonth() + 1);
   }
 
-  // "2-4 9-11 14" → [2,3,4,9,10,11,14]
+  // "2-4 9-11 14 11/30" → [{m:null,d:2},...,{m:11,d:30}]  (m/d 는 다른 달의 날짜, 예: 전달 말일이 이번 주에 걸친 경우)
   function parseDays(txt) {
     const out = [];
     txt.split(/[\s,]+/).filter(Boolean).forEach(tok => {
-      const m = tok.match(/^(\d{1,2})(?:-(\d{1,2}))?$/); if (!m) return;
-      const a = +m[1], b = m[2] ? +m[2] : a;
-      for (let d = Math.min(a, b); d <= Math.max(a, b); d++) out.push(d);
+      const x = tok.match(/^(?:(\d{1,2})\/)?(\d{1,2})(?:-(\d{1,2}))?$/); if (!x) return;
+      const m = x[1] ? +x[1] : null, a = +x[2], b = x[3] ? +x[3] : a;
+      for (let d = Math.min(a, b); d <= Math.max(a, b); d++) out.push({ m, d });
     });
     return out;
   }
@@ -8096,9 +8098,10 @@ function downloadSource() {
     const rows = state.people[state.cur].rows;
     const ref = rows.filter(r => r.d).slice(-1)[0] || rows[rows.length - 1] || newRow();
     const have = new Set(rows.map(r => r.d));
-    days.forEach(d => {
-      const dt = new Date(y, mo - 1, d);
-      if (dt.getMonth() !== mo - 1) return; // 그 달에 없는 날짜는 무시
+    days.forEach(({ m, d }) => {
+      const tm = m || mo;
+      const dt = new Date(m && m > mo ? y - 1 : y, tm - 1, d); // 1월에 12/29 처럼 입력하면 전년도
+      if (dt.getMonth() !== tm - 1) return; // 그 달에 없는 날짜는 무시
       const key = ymd(dt);
       if (have.has(key)) return;
       have.add(key);
