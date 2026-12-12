@@ -1001,6 +1001,17 @@
   html.dark-mode .pc-section-src { background: #2e2a22 !important; border-color: #4a4130 !important; }
 
   /* ── 급여문자 탭 ── */
+  .pay-bulk {
+    display: grid; gap: 8px 10px; align-items: end;
+    grid-template-columns: 150px 1fr auto; grid-template-areas: "m d b";
+    background: #f5f0e8; border: 1px solid #e8e5e0; border-radius: 10px; padding: 10px 12px;
+  }
+  .pay-bulk .dm-field { min-width: 0; }
+  .pay-bulk-m { grid-area: m; } .pay-bulk-d { grid-area: d; }
+  .pay-bulk-b { grid-area: b; align-self: end; padding: 10px 16px; }
+  @media (max-width: 560px) {
+    .pay-bulk { grid-template-columns: 1fr auto; grid-template-areas: "m b" "d d"; }
+  }
   .pay-rows { display: flex; flex-direction: column; gap: 10px; }
   .pay-row {
     display: grid; gap: 6px; align-items: center;
@@ -3145,16 +3156,16 @@
           <input type="number" id="pay-wage" class="dm-input" placeholder="10500" min="0" step="10" inputmode="numeric">
         </div>
       </div>
-      <div class="dm-form-row dm-form-row-inline" style="align-items:flex-end;">
-        <div class="dm-field" style="flex:0 0 150px;">
+      <div class="pay-bulk">
+        <div class="dm-field pay-bulk-m">
           <label class="dm-field-label">월</label>
           <input type="month" id="pay-bm" class="dm-input">
         </div>
-        <div class="dm-field" style="flex:2;">
+        <div class="dm-field pay-bulk-d">
           <label class="dm-field-label">날짜 일괄 추가 (일만 입력)</label>
-          <input type="text" id="pay-bd" class="dm-input" placeholder="예: 2-4 9-11 14 16-18" autocomplete="off" inputmode="text">
+          <input type="text" id="pay-bd" class="dm-input" placeholder="예: 2-4 9-11 14 16-18" autocomplete="off">
         </div>
-        <button type="button" class="dm-add-btn" id="pay-bulk">추가</button>
+        <button type="button" class="dm-add-btn pay-bulk-b" id="pay-bulk">추가</button>
       </div>
       <div class="pay-rows" id="pay-rows"></div>
       <div class="dm-form-actions">
@@ -8003,7 +8014,7 @@ function downloadSource() {
     const net = gross - tax;
     const first = items.map(x => parseDate(x.d)).sort((a, b) => a - b)[0];
     const L = [];
-    L.push((first.getMonth() + 1) + '월 급여 계산 상세 내역 보내드립니다.', '');
+    L.push((p.name.trim() ? p.name.trim() + '님 ' : '') + (first.getMonth() + 1) + '월 급여 계산 상세 내역 보내드립니다.', '');
     L.push('- 실근무 시간: ' + fmt(work) + '시간', '');
     L.push('- 주휴 총합: ' + fmt(jhTotal) + '시간');
     list.forEach(w => {
