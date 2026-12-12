@@ -3155,7 +3155,7 @@
         </div>
         <div class="dm-field">
           <label class="dm-field-label">시급(원)</label>
-          <input type="number" id="pay-wage" class="dm-input" placeholder="10500" min="0" step="10" inputmode="numeric">
+          <input type="number" id="pay-wage" class="dm-input" placeholder="10700" min="0" step="10" inputmode="numeric">
         </div>
       </div>
       <div class="pay-bulk">
@@ -7751,7 +7751,7 @@ function downloadSource() {
 <script>
 // ── Firebase(Firestore) 데이터 백업 / 복원 (관리자모드에서만 버튼 표시) ──
 (function () {
-  const BACKUP_COLLECTIONS = ['recipes', 'checklistState', 'checklistStructure', 'dateManage', 'priceCompare'];
+  const BACKUP_COLLECTIONS = ['recipes', 'checklistState', 'checklistStructure', 'dateManage', 'priceCompare', 'payroll'];
 
   const badge = document.getElementById('adminBadge');
   const btn = document.getElementById('backupBtn');
@@ -7952,7 +7952,7 @@ function downloadSource() {
   const BREAKS = [[0, '휴게 없음'], [30, '휴게 30분'], [60, '휴게 1시간'], [90, '휴게 1시간30분']];
   const $ = id => document.getElementById(id);
   const newRow = () => ({ d: '', i: '08:30', o: '19:00', b: 60 });
-  const newPerson = () => ({ name: '', wage: 10500, rows: [newRow()] });
+  const newPerson = () => ({ name: '', wage: 10700, rows: [newRow()] }); // 2027년 최저시급
   const r2 = n => Math.round(n * 100) / 100;
   const fmt = n => String(r2(n));
   const won = n => Math.round(n).toLocaleString('ko-KR');
@@ -7974,7 +7974,13 @@ function downloadSource() {
       state.cur = Math.min(Math.max(parseInt(s.cur, 10) || 0, 0), PEOPLE - 1);
     }
   } catch (e) {}
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+  const saveLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+  const save = () => { saveLocal(); scheduleCloudSave(); };
+  // 저장된 직원 한 명 분량(이름·시급·근무행)을 안전한 형태로 정리
+  const cleanPerson = p => {
+    const rows = (p.rows || []).map(r => ({ d: String(r.d || ''), i: String(r.i || ''), o: String(r.o || ''), b: Number(r.b) || 0 }));
+    return { name: String(p.name || ''), wage: Number(p.wage) || 0, rows: rows.length ? rows : [newRow()] };
+  };
 
   function hoursOf(r) {
     if (!r.i || !r.o) return 0;
@@ -8003,7 +8009,7 @@ function downloadSource() {
       const w = weeks[k];
       w.dates.sort((a, b) => a - b);
       const f = w.dates[0], l = w.dates[w.dates.length - 1];
-      const lab = dt => (dt.getMonth() + 1) + '/' + dt.getDate();
+      const lab = dt => (dt.getMonth() + 1) + '/' + dt.getDate() + '(' + DOW[dt.getDay()] + ')';
       const h = r2(w.h);
       return { label: f.getTime() === l.getTime() ? lab(f) : lab(f) + ' ~ ' + lab(l), h, jh: h >= 15 ? r2(Math.min(h, 40) / 5) : 0 };
     });
@@ -8017,16 +8023,17 @@ function downloadSource() {
     const first = items.map(x => parseDate(x.d)).sort((a, b) => a - b).pop(); // 달이 걸친 주는 뒤쪽 달 급여로 묶으므로 마지막 날짜의 월을 사용
     const L = [];
     L.push((p.name.trim() ? p.name.trim() + '님 ' : '') + (first.getMonth() + 1) + '월 급여 계산 상세 내역 보내드립니다.', '');
-    L.push('- 실근무 시간: ' + fmt(work) + '시간', '');
-    L.push('- 주휴 총합: ' + fmt(jhTotal) + '시간');
+    L.push('- 주별 근무내역');
     list.forEach(w => {
       L.push('  [' + w.label + ']');
-      L.push('    실근무 ' + fmt(w.h) + '시간 => ' + (w.jh > 0 ? '주휴 ' + fmt(w.jh) + '시간' : '주휴 없음 (15시간 미만)'));
+      L.push('    실근무 ' + fmt(w.h) + '시간 => ' + (w.jh > 0 ? '주휴 ' + fmt(w.jh) + '시간' : '주휴 없음'));
     });
-    L.push('', '- 총 지급 시간: ' + fmt(work) + '시간 + ' + fmt(jhTotal) + '시간 = ' + fmt(paid) + '시간', '');
-    L.push('- 세전 급여: ' + fmt(paid) + '시간 * ' + won(wage) + '원 = ' + won(gross) + '원', '');
-    L.push('- 3.3% 세금 공제: ' + won(tax) + '원 (' + won(gross) + '원 * 0.033, 10원 미만 절사)', '');
-    L.push('- 실제 이체 금액: ' + won(net) + '원 (' + won(gross) + '원 - ' + won(tax) + '원)');
+    L.push('', '- 실근무 시간 합계:', '  ' + fmt(work) + '시간', '');
+    L.push('- 주휴 합계:', '  ' + fmt(jhTotal) + '시간');
+    L.push('', '- 총 지급 시간:', '  ' + fmt(work) + '시간 + ' + fmt(jhTotal) + '시간 = ' + fmt(paid) + '시간', '');
+    L.push('- 세전 급여:', '  ' + fmt(paid) + '시간 * ' + won(wage) + '원 = ' + won(gross) + '원', '');
+    L.push('- 3.3% 세금 공제:', '  ' + won(tax) + '원 (' + won(gross) + '원 * 0.033, 10원 미만 절사)', '');
+    L.push('- 실제 이체 금액:', '  ' + won(net) + '원 (' + won(gross) + '원 - ' + won(tax) + '원)');
     return L.join('\n');
   }
 
@@ -8176,6 +8183,36 @@ function downloadSource() {
     btn.textContent = ok ? '복사됨 ✓' : '복사 실패';
     setTimeout(() => { btn.textContent = '복사'; }, 1500);
   });
+
+  // 이름·시급·근무 입력값 전체를 Firestore(payroll/staff)에 저장해서 기기 간에 공유합니다.
+  // 불러오기에 성공하기 전에는 저장하지 않고, 입력된 내용이 하나도 없으면 저장하지 않습니다(실수로 덮어쓰기 방지).
+  // 현재 선택된 직원 칩(cur)은 기기별로 로컬에만 둡니다.
+  const STAFF_REF = (typeof checklistDb !== 'undefined') ? checklistDb.collection('payroll').doc('staff') : null;
+  let staffLoaded = false, cloudTimer = null;
+  function scheduleCloudSave() {
+    if (!STAFF_REF || !staffLoaded) return;
+    clearTimeout(cloudTimer);
+    cloudTimer = setTimeout(() => {
+      const people = state.people.map(p => cleanPerson({ name: p.name.trim(), wage: p.wage, rows: p.rows }));
+      const hasData = people.some(p => p.name || p.rows.some(r => r.d));
+      if (!hasData) return;
+      STAFF_REF.set({ people, updatedAt: firebase.firestore.FieldValue.serverTimestamp() })
+        .catch(e => console.error('급여문자 저장 실패:', e));
+    }, 800);
+  }
+  if (STAFF_REF) {
+    STAFF_REF.get().then(snap => {
+      staffLoaded = true;
+      if (!snap.exists) return;
+      const d = snap.data();
+      if (Array.isArray(d.people)) {
+        d.people.slice(0, PEOPLE).forEach((p, k) => { if (p && typeof p === 'object') state.people[k] = cleanPerson(p); });
+      } else if (Array.isArray(d.names)) { // 이름만 저장되어 있던 이전 형식
+        d.names.slice(0, PEOPLE).forEach((n, k) => { state.people[k].name = String(n || ''); });
+      } else return;
+      saveLocal(); renderAll();
+    }).catch(e => console.error('급여문자 불러오기 실패:', e));
+  }
 
   renderAll();
 })();
